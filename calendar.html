@@ -8,6 +8,8 @@
 
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="./calendar-auth-config.js"></script>
 
     <style>
         :root {
@@ -789,15 +791,45 @@
                 color: #000 !important;
             }
         }
+
+        #calendar-app[hidden], #calendar-login[hidden], [hidden] { display:none !important; }
+        #calendar-login { max-width:380px; margin: 12vh auto 0; padding:24px; background:#fff; border:1px solid var(--border-color); border-radius:14px; box-shadow:0 8px 30px #0f2c5912; }
+        #calendar-login h1 {font-size:22px; color:var(--primary); margin-bottom:12px;}
+        #calendar-login p {font-size:14px; line-height:1.5; margin:8px 0 14px;}
+        #calendar-login label {display:block; margin:12px 0 6px; font-weight:600; font-size:13px;}
+        #calendar-login input {width:100%; padding:12px; border:1px solid var(--border-color); border-radius:8px; font-size:16px;}
+        #calendar-login button {margin-top:16px; width:100%; padding:12px; border:0; border-radius:8px; background:var(--primary); color:#fff; font-size:16px; font-weight:600;}
+        #login-error {color:var(--danger); font-size:13px; min-height:20px; }
+        .calendar-session { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:8px 14px; background:white; border-bottom:1px solid var(--border-color); font-size:13px; }
+        .calendar-session button { background:none; border:1px solid var(--border-color); border-radius:6px; padding:5px 9px; color:var(--primary); }
+        .dot.guest, .legend-dot.guest { border-radius:1px; }
+        .owner-badge {display:inline-block; font-size:11px; color:var(--primary); background:#e7eef7; border-radius:4px; padding:3px 6px; margin:4px 0;}
+        .read-only-status {font-size:12px; color:#64748b; margin-top:8px;}
     </style>
 </head>
 
 <body>
+    <section id="calendar-login" aria-labelledby="calendar-login-title">
+        <h1 id="calendar-login-title">Aleksandr Ivanov Schedule</h1>
+        <p id="login-hint">Вход в защищённый календарь</p>
+        <form id="calendar-login-form">
+            <div id="owner-login-fields">
+                <label for="calendar-email">Электронная почта</label>
+                <input id="calendar-email" type="email" autocomplete="username">
+            </div>
+            <label for="calendar-password" id="calendar-password-label">Пароль</label>
+            <input id="calendar-password" type="password" autocomplete="current-password" required>
+            <button id="calendar-login-btn" type="submit">Войти</button>
+        </form>
+        <p id="login-error" role="status" aria-live="polite"></p>
+    </section>
+    <main id="calendar-app" hidden>
     <header class="main-header">
         <span>Aleksandr Ivanov Schedule</span>
         <button type="button" class="header-back" onclick="goBack()" aria-label="Назад">‹</button>
     </header>
 
+    <div class="calendar-session"><span id="session-user"></span><button type="button" onclick="signOutCalendar()">Выйти</button></div>
     <div class="calendar-nav">
         <button class="nav-btn" onclick="changeMonth(-1)">❮</button>
         <span id="month-year-title"></span>
@@ -810,6 +842,7 @@
         </div>
         <div class="days-grid" id="days-grid"></div>
 
+        <div class="legend"><div class="legend-item"><span class="legend-dot" style="background:#0f2c59"></span>Александр</div><div class="legend-item"><span class="legend-dot guest" style="background:#0f2c59"></span>Гость</div></div>
         <div class="legend">
             <div class="legend-item"><span class="legend-dot" style="background:#ed6c02"></span>Заказ</div>
             <div class="legend-item"><span class="legend-dot" style="background:#2e7d32"></span>Выполнен</div>
@@ -820,7 +853,7 @@
 
     <div class="revenue-card">
         <div class="revenue-item">
-            <div class="revenue-title">Чистый доход</div>
+            <div class="revenue-title">Мой чистый доход</div>
             <div class="revenue-value earned" id="month-earned">$0</div>
         </div>
         <div class="revenue-item" style="border-left:1px solid var(--border-color);border-right:1px solid var(--border-color);">
@@ -996,16 +1029,129 @@
         </div>
     </div>
 
+    </main>
     <script>
-        const firebaseConfig = {
-            databaseURL: "https://alex-calendar-b4f04-default-rtdb.firebaseio.com"
-        };
-
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+        const firebaseConfig = window.CALENDAR_FIREBASE_CONFIG || {};
+        const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.databaseURL);
+        if (configured && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = configured ? firebase.database() : null;
+        const auth = configured ? firebase.auth() : null;
+        let currentUser = null, currentRole = null, accessRef = null, jobsRef = null, editingOwner = null;
+        const invite = new URLSearchParams(location.hash.slice(1)).get('invite') || '';
+        const validInvite = /^[a-f0-9]{32}$/.test(invite);
+        const isAdmin = () => currentRole?.role === 'admin';
+        const canAdd = () => !!currentUser && (isAdmin() || currentRole?.canAdd === true);
+        const isGuestJob = job => job?.ownerKind === 'guest';
+        const ownerKey = job => isGuestJob(job) ? job.ownerUid : '__owner__';
+        const canEdit = job => !!job && !!currentUser && (isAdmin() || (currentRole?.canEditOwn === true && isGuestJob(job) && job.ownerUid === currentUser.uid));
+        const ownerLabel = job => isGuestJob(job) ? (job.ownerName || 'Гость') : 'Александр';
+        const safeKey = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v);
+        const safePhoto = v => typeof v === 'string' && /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';
+        function normalizeJobs(raw) {
+            const clean = Object.create(null);
+            for (const [date, entries] of Object.entries(raw || {})) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !entries || typeof entries !== 'object') continue;
+                clean[date] = Object.create(null);
+                for (const [id, value] of Object.entries(entries)) {
+                    if (!safeKey(id) || !value || typeof value !== 'object') continue;
+                    const j = {};
+                    for (const k of ['type','title','time','client','phone','address','description','ownerName']) if (typeof value[k] === 'string') j[k] = value[k];
+                    for (const k of ['groupId','ownerKind','ownerUid']) if (safeKey(value[k])) j[k] = value[k];
+                    for (const k of ['totalPrice','materials','dailyPrice','dailyMaterials','price','finalPrice']) if (value[k] != null && Number.isFinite(Number(value[k]))) j[k] = Number(value[k]);
+                    j.completed = value.completed === true;
+                    j.dates = Array.isArray(value.dates) ? value.dates.filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) : [date];
+                    j.photos = Array.isArray(value.photos) ? value.photos.map(safePhoto).filter(Boolean) : [];
+                    if (Array.isArray(value.estimateTasks)) j.estimateTasks = value.estimateTasks.filter(t => t && typeof t === 'object').map(t => ({
+                        taskTitle: typeof t.taskTitle === 'string' ? t.taskTitle : '',
+                        photo: safePhoto(t.photo),
+                        options: Array.isArray(t.options) ? t.options.slice(0,3).filter(o => o && typeof o === 'object').map(o => ({
+                            title: typeof o.title === 'string' ? o.title : '',
+                            desc: typeof o.desc === 'string' ? o.desc : '',
+                            price: Number.isFinite(Number(o.price)) ? Number(o.price) : 0
+                        })) : []
+                    }));
+                    clean[date][id] = j;
+                }
+            }
+            return clean;
         }
-
-        const db = firebase.database();
+        function showLoginError(message) {
+            document.getElementById('login-error').textContent = message || '';
+        }
+        function lockCalendar() {
+            if (jobsRef) { jobsRef.off(); jobsRef = null; }
+            currentRole = null;
+            jobsData = {};
+            currentEstimateJob = null;
+            existingPhotos = [];
+            document.querySelectorAll('#calendar-app .modal, #calendar-app .full-photo-modal').forEach(el => el.style.display = 'none');
+            for (const id of ['jobs-list','job-details-body','clients-list-container','client-details-summary','client-jobs-list','estimate-paper-body','estimate-tasks-container','existing-photos-container','days-grid']) {
+                const el = document.getElementById(id); if (el) el.replaceChildren();
+            }
+            document.getElementById('job-form').reset();
+            document.getElementById('full-photo-img').removeAttribute('src');
+            document.getElementById('calendar-app').hidden = true;
+            document.getElementById('calendar-login').hidden = false;
+        }
+        async function signOutCalendar() {
+            if (!auth) return;
+            lockCalendar();
+            await auth.signOut();
+            location.reload();
+        }
+        function initCalendarAuth() {
+            const password = document.getElementById('calendar-password');
+            const email = document.getElementById('calendar-email');
+            const button = document.getElementById('calendar-login-btn');
+            const form = document.getElementById('calendar-login-form');
+            if (!configured) {
+                form.hidden = true; showLoginError('Защищённый вход ещё настраивается. Существующий календарь не изменён.'); return;
+            }
+            if (invite && !validInvite) {
+                form.hidden = true; showLoginError('Ссылка приглашения недействительна.'); return;
+            }
+            if (validInvite) {
+                document.getElementById('owner-login-fields').hidden = true;
+                document.getElementById('calendar-password-label').textContent = 'Ваш четырёхзначный PIN';
+                document.getElementById('login-hint').textContent = 'Вход по личному приглашению';
+                password.inputMode = 'numeric'; password.maxLength = 4; password.pattern = '[0-9]{4}';
+                password.autocomplete = 'off';
+            } else email.required = true;
+            form.addEventListener('submit', async e => {
+                e.preventDefault(); button.disabled = true; showLoginError('');
+                try {
+                    if (validInvite && !/^\d{4}$/.test(password.value)) throw new Error('pin');
+                    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                    await auth.signInWithEmailAndPassword(validInvite ? 'guest-' + invite.slice(0,16) + '@calendar.invalid' : email.value.trim(), validInvite ? invite + password.value : password.value);
+                    password.value = '';
+                } catch (e) { showLoginError('Не удалось войти. Проверьте данные или свяжитесь с владельцем.'); }
+                finally { button.disabled = false; }
+            });
+            auth.onAuthStateChanged(user => {
+                if (accessRef) { accessRef.off(); accessRef = null; }
+                lockCalendar(); currentUser = user;
+                if (!user) return;
+                if (validInvite && user.email !== 'guest-' + invite.slice(0,16) + '@calendar.invalid') {
+                    auth.signOut(); return;
+                }
+                accessRef = db.ref('calendarAccess/' + user.uid);
+                accessRef.on('value', snap => {
+                    if (auth.currentUser?.uid !== user.uid) return;
+                    const role = snap.val();
+                    if (!role || role.enabled !== true || !['admin','guest'].includes(role.role) || (role.role === 'guest' && role.canView !== true)) {
+                        lockCalendar(); showLoginError('Доступ не предоставлен или отозван.'); auth.signOut(); return;
+                    }
+                    currentRole = role; showLoginError('');
+                    document.getElementById('session-user').textContent = (isAdmin() ? '● Александр — владелец' : '■ ' + (role.name || 'Гость'));
+                    document.querySelectorAll('.jobs-section .btn-add, .jobs-section .btn-event').forEach(el => el.hidden = !canAdd());
+                    const addClient = document.getElementById('add-job-for-client-btn'); if (addClient) addClient.hidden = !canAdd();
+                    document.getElementById('calendar-login').hidden = true;
+                    document.getElementById('calendar-app').hidden = false;
+                    if (!jobsRef) initDataSync();
+                    else { renderCalendar(); renderJobs(); calculateRevenue(); }
+                }, () => { lockCalendar(); showLoginError('Нет разрешения на календарь.'); auth.signOut(); });
+            });
+        }
 
         let viewDate = new Date();
         let formViewDate = new Date();
@@ -1155,14 +1301,16 @@
         }
 
         function initDataSync() {
-            db.ref('jobs').on('value', snapshot => {
-                jobsData = snapshot.val() || {};
+            jobsRef = db.ref('jobs');
+            jobsRef.on('value', snapshot => {
+                if (!currentRole) return;
+                jobsData = normalizeJobs(snapshot.val());
                 renderCalendar();
                 renderJobs();
                 calculateRevenue();
             }, error => {
                 console.error('Firebase read error:', error);
-                alert('Не удалось загрузить данные календаря. Проверь подключение Firebase.');
+                lockCalendar(); showLoginError('Нет доступа к базе календаря.');
             });
         }
 
@@ -1198,7 +1346,7 @@
 
                 Object.values(jobsData[dateStr] || {}).forEach(job => {
                     const type = getRecordType(job);
-
+                    if (isAdmin() ? isGuestJob(job) : job.ownerUid !== currentUser?.uid) return;
                     if (type === 'event' || type === 'estimate') return;
 
                     const price = getDayPrice(job);
@@ -1271,6 +1419,8 @@
                             dot.className = 'dot ' + (job.completed ? 'completed' : 'pending');
                         }
 
+                        if (isGuestJob(job)) dot.classList.add('guest');
+                        dot.title = ownerLabel(job);
                         dots.appendChild(dot);
                     });
 
@@ -1367,6 +1517,7 @@
 
                 card.innerHTML = `
                     ${statusHtml}
+                    <div class="owner-badge">${isGuestJob(job) ? '■' : '●'} ${escapeHtml(ownerLabel(job))}</div>
                     <div class="job-card-header">
                         <span>${escapeHtml(job.title || 'Без названия')} ${multiDay}</span>
                         <span>${priceLabel}</span>
@@ -1391,7 +1542,7 @@
         }
 
         function getAllClients() {
-            const clients = {};
+            const clients = Object.create(null);
 
             Object.keys(jobsData).forEach(dateStr => {
                 Object.values(jobsData[dateStr] || {}).forEach(job => {
@@ -1535,6 +1686,7 @@
         }
 
         function openAddModalWithClient(clientInfo) {
+            if (!canAdd()) return;
             openAddModal();
             document.getElementById('client').value = clientInfo.name || '';
             document.getElementById('phone').value = clientInfo.phone || '';
@@ -1580,6 +1732,8 @@
         }
 
         function openAddModal(editingJobData = null, rawId = null, isDuplicate = false, requestedType = null) {
+            if (!currentRole || (editingJobData && !isDuplicate ? !canEdit(editingJobData) : !canAdd())) return;
+            editingOwner = editingJobData && !isDuplicate ? editingJobData : null;
             document.getElementById('job-form').reset();
             existingPhotos = [];
 
@@ -1659,10 +1813,11 @@
             const dayMaterials = Number(job.dailyMaterials || 0);
             const netEarned = dayPrice - dayMaterials;
 
+            const editable = canEdit(job);
             const smsText = job.client ? `Hi ${job.client}, ` : 'Hi, ';
 
-            const smsButtonHtml = job.phone
-                ? `<button class="btn-action" style="background:#2e7d32;color:white;" onclick="window.location.href='sms:${escapeHtml(job.phone)}?body=${encodeURIComponent(smsText)}'">💬 Написать SMS</button>`
+            const smsButtonHtml = job.phone && editable
+                ? `<a class="btn-action" style="background:#2e7d32;color:white;display:block;text-align:center;" href="sms:${escapeHtml(encodeURIComponent(job.phone))}?body=${escapeHtml(encodeURIComponent(smsText))}">💬 Написать SMS</a>`
                 : '';
 
             const photosHtml = job.photos && job.photos.length
@@ -1677,7 +1832,7 @@
                 ? `<div class="detail-row"><div class="detail-label">Описание / Комментарий</div><div class="detail-value" style="white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #e2e8f0;">${escapeHtml(job.description)}</div></div>`
                 : '';
 
-            const statusHtml = (!isEvent && !isEstimate)
+            const statusHtml = (!isEvent && !isEstimate && editable)
                 ? `<div class="detail-row">
                     <div class="detail-label">Статус заказа на день</div>
                     <div class="detail-value">
@@ -1691,7 +1846,7 @@
                 </div>`
                 : `<div class="detail-row">
                     <div class="detail-label">Тип записи</div>
-                    <div class="detail-value">${isEvent ? 'Личное мероприятие / Appointment' : 'Estimate — предварительная оценка'}</div>
+                    <div class="detail-value">${isEvent ? 'Личное мероприятие / Appointment' : isEstimate ? 'Estimate — предварительная оценка' : job.completed ? 'Выполнено' : 'В работе'}</div>
                 </div>`;
 
             const priceHtml = isEvent
@@ -1705,12 +1860,13 @@
                     </div>
                 </div>`;
 
-            const estimateButton = !isEvent
+            const estimateButton = !isEvent && editable
                 ? `<button class="btn-action" style="background:#008b99;color:white;border:none;margin-top:10px;font-size:15px;font-weight:700;"
                     onclick="openEstimateBuilderModalById('${id}')">📄 Сформировать Estimate</button>`
                 : '';
 
             body.innerHTML = `
+                <div class="owner-badge">${isGuestJob(job) ? '■' : '●'} ${escapeHtml(ownerLabel(job))}</div>
                 ${statusHtml}
 
                 <div class="detail-row">
@@ -1747,7 +1903,7 @@
                 ${smsButtonHtml}
                 ${estimateButton}
 
-                <div class="btn-grid-actions">
+                ${editable ? `<div class="btn-grid-actions">
                     <button class="btn-action" style="background:#0f2c59;color:white;"
                         onclick="editJobById('${id}')">✏️ Редактировать</button>
                     <button class="btn-action" style="background:#2e7d32;color:white;"
@@ -1755,7 +1911,7 @@
                 </div>
 
                 <button class="btn-action" style="background:#d32f2f;color:white;border-color:#d32f2f;margin-top:8px;"
-                    onclick="deleteJobGroup('${escapeHtml(job.groupId || id)}', '${selectedDateStr}', '${id}')">Удалить всю запись</button>
+                    onclick="deleteJobGroup('${escapeHtml(job.groupId || id)}', '${selectedDateStr}', '${id}')">Удалить всю запись</button>` : '<p class="read-only-status">Только просмотр. Эту запись может изменить её владелец.</p>'}
             `;
 
             document.getElementById('details-modal-title').innerText =
@@ -1771,13 +1927,13 @@
 
         function editJobById(id) {
             const job = findJobById(id);
-            if (!job) return;
+            if (!canEdit(job)) return;
             openAddModal(job, id, false);
         }
 
         function duplicateJobById(id) {
             const job = findJobById(id);
-            if (!job) return;
+            if (!job || !canEdit(job) || !canAdd()) return;
             openAddModal(job, id, true);
         }
 
@@ -1787,10 +1943,12 @@
                 alert('Не удалось найти запись. Обнови календарь и попробуй ещё раз.');
                 return;
             }
+            if (!canEdit(job)) return;
             openEstimateBuilderModal(job);
         }
 
         function openEstimateBuilderModal(job) {
+            if (!canEdit(job)) return;
             currentEstimateJob = job;
             estimateTasksList = [];
 
@@ -2143,6 +2301,7 @@
                 return;
             }
 
+            if (!canEdit(job)) return;
             if (newStatus) {
                 const currentValue = job.finalPrice !== undefined
                     ? job.finalPrice
@@ -2189,6 +2348,8 @@
         }
 
         function deleteJobGroup(groupId, dateStr, id) {
+            const source = jobsData[dateStr]?.[id];
+            if (!canEdit(source)) return;
             if (!confirm('Удалить эту запись изо всех выбранных дней?')) return;
 
             const updates = {};
@@ -2197,7 +2358,7 @@
                 Object.keys(jobsData[date] || {}).forEach(jobId => {
                     const job = jobsData[date][jobId];
 
-                    if (jobId === id || (groupId && job.groupId === groupId)) {
+                    if (canEdit(job) && ownerKey(job) === ownerKey(source) && ((date === dateStr && jobId === id) || (groupId && job.groupId === groupId))) {
                         updates[`jobs/${date}/${jobId}`] = null;
                     }
                 });
@@ -2278,6 +2439,7 @@
         function saveJob(event) {
             event.preventDefault();
 
+            if (editingOwner ? !canEdit(editingOwner) : !canAdd()) return;
             if (selectedJobDates.length === 0) {
                 alert('Пожалуйста, выбери хотя бы один день!');
                 return;
@@ -2290,7 +2452,8 @@
             const recordType = document.getElementById('job-type').value;
 
             processPhotos(document.getElementById('photo-files').files, photoArray => {
-                const groupId = editingJobGroupId || ('grp_' + Date.now());
+                if (editingOwner ? !canEdit(editingOwner) : !canAdd()) { saveButton.disabled = false; updateFormType(); return; }
+                const groupId = editingJobGroupId || ('grp_' + db.ref('jobs').push().key);
 
                 const totalPrice = recordType === 'event'
                     ? 0
@@ -2306,6 +2469,9 @@
 
                 const newJobData = {
                     type: recordType,
+                    ownerUid: editingOwner?.ownerUid || currentUser.uid,
+                    ownerKind: editingOwner ? (isGuestJob(editingOwner) ? 'guest' : 'owner') : (isAdmin() ? 'owner' : 'guest'),
+                    ownerName: editingOwner ? ownerLabel(editingOwner) : (isAdmin() ? 'Александр' : (currentRole.name || 'Гость')),
                     groupId: groupId,
                     dates: [...selectedJobDates],
                     title: document.getElementById('title').value.trim() ||
@@ -2324,52 +2490,41 @@
                     completed: false
                 };
 
-                // Сохраняем существующую структуру базы jobs/{date}/{id}.
-                // Это позволяет сохранить совместимость с уже имеющимися записями.
-                const writes = [];
-
-                const performSave = () => {
-                    const savePromises = selectedJobDates.map(dateStr => {
-                        return db.ref(`jobs/${dateStr}`).push(newJobData);
-                    });
-
-                    return Promise.all(savePromises);
-                };
-
-                let removePromise = Promise.resolve();
-
-                if (editingJobId && !event.isTrusted) {
-                    // Защита от случайного запуска обработчика не через форму.
-                    saveButton.disabled = false;
-                    saveButton.innerText = 'Сохранить';
-                    return;
-                }
-
-                if (editingJobId || editingJobGroupId) {
-                    const removals = [];
-
-                    Object.keys(jobsData).forEach(dateStr => {
-                        Object.keys(jobsData[dateStr] || {}).forEach(jobId => {
-                            const existing = jobsData[dateStr][jobId];
-
-                            if (
-                                jobId === editingJobId ||
-                                (editingJobGroupId && existing.groupId === editingJobGroupId)
-                            ) {
-                                removals.push(db.ref(`jobs/${dateStr}/${jobId}`).remove());
+                // One atomic multi-location update; edits cannot delete another owner's record.
+                const updates = {};
+                const oldByDate = {};
+                if (editingOwner) {
+                    for (const [date, entries] of Object.entries(jobsData)) {
+                        for (const [id, old] of Object.entries(entries)) {
+                            if (canEdit(old) && ownerKey(old) === ownerKey(editingOwner) &&
+                                (id === editingJobId || (editingJobGroupId && old.groupId === editingJobGroupId))) {
+                                updates['jobs/' + date + '/' + id] = null;
+                                oldByDate[date] = { id, old };
                             }
-                        });
-                    });
-
-                    removePromise = Promise.all(removals);
+                        }
+                    }
+                    if (!Object.keys(oldByDate).length) {
+                        saveButton.disabled = false; updateFormType();
+                        alert('Запись уже изменена или удалена. Откройте её заново.'); return;
+                    }
                 }
-
-                removePromise
-                    .then(performSave)
+                for (const date of selectedJobDates) {
+                    const prior = oldByDate[date];
+                    const id = prior?.id || db.ref('jobs/' + date).push().key;
+                    const data = { ...newJobData };
+                    if (prior && getRecordType(prior.old) === recordType) {
+                        data.completed = prior.old.completed === true;
+                        if (prior.old.finalPrice !== undefined) data.finalPrice = prior.old.finalPrice;
+                        if (prior.old.estimateTasks) data.estimateTasks = prior.old.estimateTasks;
+                    }
+                    updates['jobs/' + date + '/' + id] = data;
+                }
+                db.ref().update(updates)
                     .then(() => {
                         closeModal('add-modal');
                         document.getElementById('job-form').reset();
                         existingPhotos = [];
+                        editingOwner = null;
                         saveButton.disabled = false;
                         saveButton.innerText = 'Сохранить заказ';
                     })
@@ -2385,7 +2540,7 @@
         // Начальная настройка интерфейса.
         initTimePicker();
         updateFormType();
-        initDataSync();
+        initCalendarAuth();
     </script>
 </body>
 </html>
