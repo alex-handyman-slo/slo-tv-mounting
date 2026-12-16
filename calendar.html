@@ -815,7 +815,7 @@
         <form id="calendar-login-form">
             <label for="calendar-password">Код доступа</label>
             <input id="calendar-password" type="password" inputmode="numeric" maxlength="5" pattern="[0-9]{4,5}" required autocomplete="off" placeholder="••••">
-            <label style="display:flex;align-items:center;gap:8px;margin:12px 0;font-weight:400"><input id="calendar-remember" type="checkbox" checked style="width:auto;margin:0"> Запомнить меня</label>
+            <p style="font-size:13px;margin:12px 0;color:#64748b">Вход сохраняется на этом устройстве до нажатия «Выйти».</p>
             <button id="calendar-login-btn" type="submit">Войти</button>
         </form>
         <button id="owner-google-login" type="button" hidden>Подтвердить владельца один раз</button>
@@ -1050,7 +1050,16 @@
         const auth = configured ? firebase.auth() : null;
         let currentUser = null, currentRole = null, accessRef = null, jobsRef = null, editingOwner = null;
         const ownerEmail = "aristorh@gmail.com";
-        const setupMode = new URLSearchParams(location.search).get('setup') === '1';
+        let setupMode = new URLSearchParams(location.search).get('setup') === '1';
+        function finishSetupMode() {
+            setupMode = false;
+            const url = new URL(location.href);
+            url.searchParams.delete('setup');
+            history.replaceState(null, '', url.href);
+            document.getElementById('calendar-login-form').hidden = false;
+            document.getElementById('owner-google-login').hidden = true;
+            document.getElementById('login-hint').textContent = 'Введите код доступа';
+        }
         const PIN_ACCOUNTS = {admin:'calendar-owner-61c9f43b@calendar.invalid',guest:'calendar-guest-61c9f43b@calendar.invalid'};
         // The PIN itself is never stored in the page or database. Auth verifies the derived password.
         async function pinPassword(pin) {
@@ -1147,7 +1156,7 @@
                 try {
                     const pin = password.value;
                     if (!/^[0-9]{4,5}$/.test(pin)) throw new Error('pin');
-                    await auth.setPersistence(document.getElementById('calendar-remember').checked ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
+                    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
                     await auth.signInWithEmailAndPassword(pin.length === 5 ? PIN_ACCOUNTS.admin : PIN_ACCOUNTS.guest, await pinPassword(pin));
                     password.value = '';
                 } catch (error) { showLoginError(error.code === 'auth/network-request-failed' ? 'Нет соединения с Firebase. Попробуйте ещё раз.' : error.code === 'auth/operation-not-allowed' ? 'В Firebase не включён вход по паролю.' : 'Неверный код или доступ ещё не настроен.'); }
@@ -1187,7 +1196,7 @@
             document.getElementById('calendar-app').hidden = false;
             if (!jobsRef) initDataSync();
             else { renderCalendar(); renderJobs(); calculateRevenue(); }
-            if (setupMode && isAdmin()) openAccessManager();
+            if (setupMode && isAdmin()) { finishSetupMode(); openAccessManager(); }
         }
         function closeAccessManager() {
             document.getElementById('access-manager-modal').style.display = 'none';
@@ -1251,8 +1260,9 @@
                     [guestUid]:{role:'guest',name:'Гость',enabled:true,canView:true,canAdd:true,canEditOwn:true}
                 });
                 document.getElementById('pin-setup-form').reset();
-                status.textContent = 'Готово. Оба кода работают на одной ссылке календаря.';
-                await renderGuestList();
+                finishSetupMode();
+                closeAccessManager();
+                alert('Коды сохранены. Повторно вводить их не нужно.');
             } catch (error) {
                 status.textContent = error.code === 'auth/wrong-password' || error.code === 'auth/invalid-login-credentials' ? 'Коды уже настроены. Для изменения существующих кодов требуется сброс старых учётных данных.' : 'Не удалось сохранить коды. Попробуйте ещё раз.';
             } finally {
