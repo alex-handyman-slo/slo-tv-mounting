@@ -815,6 +815,7 @@
         <form id="calendar-login-form">
             <label for="calendar-password">Код доступа</label>
             <input id="calendar-password" type="password" inputmode="numeric" maxlength="5" pattern="[0-9]{4,5}" required autocomplete="off" placeholder="••••">
+            <label style="display:flex;align-items:center;gap:8px;margin:12px 0;font-weight:400"><input id="calendar-remember" type="checkbox" checked style="width:auto;margin:0"> Запомнить меня</label>
             <button id="calendar-login-btn" type="submit">Войти</button>
         </form>
         <button id="owner-google-login" type="button" hidden>Подтвердить владельца один раз</button>
@@ -1146,10 +1147,10 @@
                 try {
                     const pin = password.value;
                     if (!/^[0-9]{4,5}$/.test(pin)) throw new Error('pin');
-                    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                    await auth.setPersistence(document.getElementById('calendar-remember').checked ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
                     await auth.signInWithEmailAndPassword(pin.length === 5 ? PIN_ACCOUNTS.admin : PIN_ACCOUNTS.guest, await pinPassword(pin));
                     password.value = '';
-                } catch (_) { showLoginError('Неверный код или доступ ещё не настроен.'); }
+                } catch (error) { showLoginError(error.code === 'auth/network-request-failed' ? 'Нет соединения с Firebase. Попробуйте ещё раз.' : error.code === 'auth/operation-not-allowed' ? 'В Firebase не включён вход по паролю.' : 'Неверный код или доступ ещё не настроен.'); }
                 finally { button.disabled = false; }
             });
             auth.onAuthStateChanged(async user => {
