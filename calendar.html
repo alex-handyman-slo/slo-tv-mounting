@@ -821,6 +821,7 @@
             <input id="calendar-password" type="password" autocomplete="current-password" required>
             <button id="calendar-login-btn" type="submit">Войти</button>
         </form>
+        <button id="owner-google-login" type="button" hidden>Войти через Google (владелец)</button>
         <p id="login-error" role="status" aria-live="polite"></p>
     </section>
     <main id="calendar-app" hidden>
@@ -829,7 +830,7 @@
         <button type="button" class="header-back" onclick="goBack()" aria-label="Назад">‹</button>
     </header>
 
-    <div class="calendar-session"><span id="session-user"></span><button type="button" onclick="signOutCalendar()">Выйти</button></div>
+    <div class="calendar-session"><span id="session-user"></span><button id="access-manager-button" type="button" onclick="openAccessManager()" hidden>Доступ</button><button type="button" onclick="signOutCalendar()">Выйти</button></div>
     <div class="calendar-nav">
         <button class="nav-btn" onclick="changeMonth(-1)">❮</button>
         <span id="month-year-title"></span>
@@ -1029,6 +1030,25 @@
         </div>
     </div>
 
+    <div class="modal" id="access-manager-modal">
+        <div class="modal-content">
+            <div class="modal-header"><span>Доступ к календарю</span><span class="close-btn" onclick="closeAccessManager()">&times;</span></div>
+            <p style="font-size:13px;margin-bottom:12px;">Персональная ссылка и PIN дают гостю возможность смотреть все записи, включая данные клиентов и цены, и редактировать только свои записи.</p>
+            <form id="invite-form">
+                <div class="form-group"><label for="invite-name">Имя гостя</label><input id="invite-name" required maxlength="80" placeholder="Гость"></div>
+                <div class="form-group"><label for="invite-pin">PIN (4 цифры)</label><input id="invite-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></div>
+                <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:10px 0;"><input id="invite-confirm" type="checkbox" required>Разрешить этому гостю видеть все данные календаря.</label>
+                <button class="btn-add" type="submit" id="invite-create-btn">Создать приглашение</button>
+            </form>
+            <div id="invite-result" hidden style="margin:12px 0;">
+                <p style="font-size:13px;">Скопируй личную ссылку и передай PIN отдельно. Ссылка больше не будет показана после закрытия окна.</p>
+                <input id="invite-link" readonly type="text" style="width:100%;padding:8px;font-size:16px;">
+                <button class="btn-add" type="button" onclick="copyInviteLink()">Скопировать ссылку</button>
+            </div>
+            <p id="invite-status" role="status" style="font-size:13px;margin:10px 0;"></p>
+            <div id="guest-list"></div>
+        </div>
+    </div>
     </main>
     <script>
         const firebaseConfig = window.CALENDAR_FIREBASE_CONFIG || {};
@@ -1037,6 +1057,7 @@
         const db = configured ? firebase.database() : null;
         const auth = configured ? firebase.auth() : null;
         let currentUser = null, currentRole = null, accessRef = null, jobsRef = null, editingOwner = null;
+        const ownerEmail = "aristorh@gmail.com";
         const invite = new URLSearchParams(location.hash.slice(1)).get('invite') || '';
         const validInvite = /^[a-f0-9]{32}$/.test(invite);
         const isAdmin = () => currentRole?.role === 'admin';
@@ -1081,6 +1102,10 @@
         function lockCalendar() {
             if (jobsRef) { jobsRef.off(); jobsRef = null; }
             currentRole = null;
+            document.getElementById('invite-form').reset();
+            document.getElementById('invite-link').value = '';
+            document.getElementById('invite-result').hidden = true;
+            document.getElementById('guest-list').replaceChildren();
             jobsData = {};
             currentEstimateJob = null;
             existingPhotos = [];
@@ -1104,6 +1129,7 @@
             const email = document.getElementById('calendar-email');
             const button = document.getElementById('calendar-login-btn');
             const form = document.getElementById('calendar-login-form');
+            const googleButton = document.getElementById("owner-google-login");
             if (!configured) {
                 form.hidden = true; showLoginError('Защищённый вход ещё настраивается. Существующий календарь не изменён.'); return;
             }
@@ -1116,7 +1142,20 @@
                 document.getElementById('login-hint').textContent = 'Вход по личному приглашению';
                 password.inputMode = 'numeric'; password.maxLength = 4; password.pattern = '[0-9]{4}';
                 password.autocomplete = 'off';
-            } else email.required = true;
+            } else {
+                email.required = true;
+                googleButton.hidden = false;
+                googleButton.addEventListener('click', async () => {
+                    googleButton.disabled = true; showLoginError('');
+                    try {
+                        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                        const provider = new firebase.auth.GoogleAuthProvider();
+                        provider.setCustomParameters({login_hint: ownerEmail});
+                        await auth.signInWithPopup(provider);
+                    } catch (e) { showLoginError('Вход Google не выполнен. Разрешите всплывающие окна и попробуйте снова.'); }
+                    finally { googleButton.disabled = false; }
+                });
+            }
             form.addEventListener('submit', async e => {
                 e.preventDefault(); button.disabled = true; showLoginError('');
                 try {
@@ -1127,31 +1166,112 @@
                 } catch (e) { showLoginError('Не удалось войти. Проверьте данные или свяжитесь с владельцем.'); }
                 finally { button.disabled = false; }
             });
-            auth.onAuthStateChanged(user => {
+            auth.onAuthStateChanged(async user => {
                 if (accessRef) { accessRef.off(); accessRef = null; }
                 lockCalendar(); currentUser = user;
                 if (!user) return;
                 if (validInvite && user.email !== 'guest-' + invite.slice(0,16) + '@calendar.invalid') {
                     auth.signOut(); return;
                 }
-                accessRef = db.ref('calendarAccess/' + user.uid);
-                accessRef.on('value', snap => {
+                try {
+                    const token = await user.getIdTokenResult();
                     if (auth.currentUser?.uid !== user.uid) return;
-                    const role = snap.val();
-                    if (!role || role.enabled !== true || !['admin','guest'].includes(role.role) || (role.role === 'guest' && role.canView !== true)) {
-                        lockCalendar(); showLoginError('Доступ не предоставлен или отозван.'); auth.signOut(); return;
+                    if (token.signInProvider === 'google.com' && token.claims.email_verified === true && user.email === ownerEmail && !validInvite) {
+                        applyCalendarRole({role:'admin', name:'Александр',enabled:true});
+                        return;
                     }
-                    currentRole = role; showLoginError('');
-                    document.getElementById('session-user').textContent = (isAdmin() ? '● Александр — владелец' : '■ ' + (role.name || 'Гость'));
-                    document.querySelectorAll('.jobs-section .btn-add, .jobs-section .btn-event').forEach(el => el.hidden = !canAdd());
-                    const addClient = document.getElementById('add-job-for-client-btn'); if (addClient) addClient.hidden = !canAdd();
-                    document.getElementById('calendar-login').hidden = true;
-                    document.getElementById('calendar-app').hidden = false;
-                    if (!jobsRef) initDataSync();
-                    else { renderCalendar(); renderJobs(); calculateRevenue(); }
-                }, () => { lockCalendar(); showLoginError('Нет разрешения на календарь.'); auth.signOut(); });
+                    accessRef = db.ref('calendarAccess/' + user.uid);
+                    accessRef.on('value', snap => {
+                        if (auth.currentUser?.uid !== user.uid) return;
+                        const role = snap.val();
+                        if (!role || role.enabled !== true || !['admin','guest'].includes(role.role) || (role.role === 'guest' && role.canView !== true)) {
+                            lockCalendar(); showLoginError('Доступ не предоставлен или отозван.'); auth.signOut(); return;
+                        }
+                        applyCalendarRole(role);
+                    }, () => { lockCalendar(); showLoginError('Нет разрешения на календарь.'); auth.signOut(); });
+                } catch (err) { lockCalendar(); showLoginError('Не удалось проверить доступ.'); await auth.signOut(); }
             });
         }
+
+        function applyCalendarRole(role) {
+            currentRole = role; showLoginError('');
+            document.getElementById('session-user').textContent = isAdmin() ? '● Александр — владелец' : '■ ' + (role.name || 'Гость');
+            document.getElementById('access-manager-button').hidden = !isAdmin();
+            document.querySelectorAll('.jobs-section .btn-add, .jobs-section .btn-event').forEach(el => el.hidden = !canAdd());
+            const addClient = document.getElementById('add-job-for-client-btn'); if (addClient) addClient.hidden = !canAdd();
+            document.getElementById('calendar-login').hidden = true;
+            document.getElementById('calendar-app').hidden = false;
+            if (!jobsRef) initDataSync();
+            else { renderCalendar(); renderJobs(); calculateRevenue(); }
+        }
+        function closeAccessManager() {
+            document.getElementById('access-manager-modal').style.display = 'none';
+            document.getElementById('invite-result').hidden = true;
+            document.getElementById('invite-link').value = '';
+            document.getElementById('invite-form').reset();
+        }
+        async function openAccessManager() {
+            if (!isAdmin()) return;
+            document.getElementById('access-manager-modal').style.display = 'flex';
+            document.getElementById('invite-status').textContent = '';
+            await renderGuestList();
+        }
+        async function renderGuestList() {
+            if (!isAdmin()) return;
+            const list = document.getElementById('guest-list');
+            list.replaceChildren();
+            try {
+                const snap = await db.ref('calendarAccess').once('value');
+                for (const [uid, role] of Object.entries(snap.val() || {})) {
+                    if (role?.role !== 'guest') continue;
+                    const row = document.createElement('div'); row.className = 'calendar-session';
+                    const name = document.createElement('span'); name.textContent = (role.name || 'Гость') + (role.enabled ? ' — активен' : ' — отключён');
+                    const toggle = document.createElement('button'); toggle.type = 'button'; toggle.textContent = role.enabled ? 'Закрыть доступ' : 'Разрешить доступ';
+                    toggle.onclick = async () => {
+                        if (!isAdmin() || !confirm(role.enabled ? 'Отозвать доступ?' : 'Снова разрешить этому гостю видеть весь календарь?')) return;
+                        try { await db.ref('calendarAccess/' + uid).update({enabled: !role.enabled}); await renderGuestList(); }
+                        catch (_) { document.getElementById('invite-status').textContent = 'Не удалось изменить доступ.'; }
+                    };
+                    row.append(name,toggle); list.append(row);
+                }
+            } catch (_) { document.getElementById('invite-status').textContent = 'Не удалось загрузить список гостей.'; }
+        }
+        async function copyInviteLink() {
+            if (!isAdmin()) return;
+            const link = document.getElementById('invite-link');
+            try { await navigator.clipboard.writeText(link.value); document.getElementById('invite-status').textContent = 'Ссылка скопирована.'; }
+            catch (_) { link.select(); document.getElementById('invite-status').textContent = 'Выдели и скопируй ссылку.'; }
+        }
+        document.getElementById('invite-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            if (!isAdmin()) return;
+            const name = document.getElementById('invite-name').value.trim(), pin = document.getElementById('invite-pin').value;
+            const status = document.getElementById('invite-status'), button = document.getElementById('invite-create-btn');
+            if (!name || !/^\d{4}$/.test(pin) || !document.getElementById('invite-confirm').checked) return;
+            button.disabled = true; status.textContent = 'Создаём приглашение...';
+            let secondary = null, secondaryAuth = null;
+            try {
+                const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
+                const email = 'guest-' + token.slice(0,16) + '@calendar.invalid';
+                secondary = firebase.initializeApp(firebaseConfig,'calendar-invite-' + token.slice(0,16));
+                secondaryAuth = secondary.auth();
+                await secondaryAuth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+                const credential = await secondaryAuth.createUserWithEmailAndPassword(email, token + pin);
+                if (!isAdmin()) throw new Error('permission');
+                await db.ref('calendarAccess/' + credential.user.uid).set({role:'guest',name,enabled:true,canView:true,canAdd:true,canEditOwn:true});
+                const url = new URL(location.href); url.hash = 'invite=' + token;
+                document.getElementById('invite-link').value = url.href;
+                document.getElementById('invite-result').hidden = false;
+                document.getElementById('invite-form').reset();
+                status.textContent = 'Приглашение создано. Скопируй ссылку.';
+                await renderGuestList();
+            } catch (_) { status.textContent = 'Не удалось создать приглашение. Проверьте настройки входа.'; }
+            finally {
+                if (secondaryAuth) await secondaryAuth.signOut().catch(()=>{});
+                if (secondary) await secondary.delete().catch(()=>{});
+                button.disabled = false;
+            }
+        });
 
         let viewDate = new Date();
         let formViewDate = new Date();
