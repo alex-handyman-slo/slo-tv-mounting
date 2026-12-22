@@ -391,6 +391,43 @@
             color: #888;
         }
 
+        /* Keep order details clear of Safari's mobile browser bars. */
+        #details-modal {
+            height: 100vh;
+            height: 100dvh;
+            box-sizing: border-box;
+            padding-top: 56px;
+            padding-top: max(56px, calc(env(safe-area-inset-top, 0px) + 16px));
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        #details-modal > .modal-content {
+            box-sizing: border-box;
+            max-height: 100%;
+            min-height: 0;
+        }
+
+        #details-modal .modal-header {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: white;
+        }
+
+        #details-modal .details-close {
+            flex: 0 0 44px;
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            background: #f1f5f9;
+            border-radius: 10px;
+            color: #0f2c59;
+            font-size: 28px;
+            line-height: 1;
+        }
+
         .form-group { margin-bottom: 15px; }
 
         .form-group label {
@@ -995,7 +1032,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <span id="details-modal-title">Детали записи</span>
-                <span class="close-btn" onclick="closeModal('details-modal')">&times;</span>
+                <button type="button" class="close-btn details-close" aria-label="Закрыть / Close" onclick="closeModal('details-modal')">&times;</button>
             </div>
             <div id="job-details-body"></div>
         </div>
