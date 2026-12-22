@@ -1049,6 +1049,70 @@
         const db = configured ? firebase.database() : null;
         const auth = configured ? firebase.auth() : null;
         let currentUser = null, currentRole = null, accessRef = null, jobsRef = null, editingOwner = null;
+const UI_CATALOG={"Введите код доступа":"Enter access code","Код доступа":"Access code","Вход сохраняется на этом устройстве до нажатия «Выйти».":"You stay signed in on this device until you sign out.","Войти":"Sign in","Подтвердить владельца один раз":"Verify owner once","Назад":"Back","Доступ":"Access","Выйти":"Sign out","Загрузка записей…":"Loading entries…","Пн":"Mon","Вт":"Tue","Ср":"Wed","Чт":"Thu","Пт":"Fri","Сб":"Sat","Вс":"Sun","Александр":"Aleksandr","Гость":"Guest","Заказ":"Job","Выполнен":"Completed","Мероприятие":"Appointment","Мой чистый доход":"My net earnings","Материалы":"Materials","В ожидании":"Pending","+ Добавить заказ на эту дату":"+ Add job for this date","+ Добавить мероприятие на эту дату":"+ Add appointment for this date","👥 Клиенты":"👥 Clients","Список клиентов":"Client list","🔍 Поиск по имени или телефону...":"🔍 Search by name or phone...","История клиента":"Client history","Все записи клиента:":"All client records:","+ Добавить новый заказ этому клиенту":"+ Add a new job for this client","Новая запись":"New entry","Выберите дату (или несколько дней)":"Choose a date (or several dates)","Тип записи":"Entry type","Estimate — предварительная оценка":"Estimate","Личное мероприятие / Appointment":"Appointment","Название услуги / Вид работы":"Service / job title","Например: Fascia Repair, Painting...":"e.g. Fascia Repair, Painting...","ОБЩАЯ ЦЕНА ($)":"TOTAL PRICE ($)","МАТЕРИАЛЫ ($)":"MATERIALS ($)","Время начала":"Start time","Имя клиента / Название встречи":"Client name / appointment name","Имя клиента или участника":"Client or participant name","Телефон (необязательно)":"Phone (optional)","Номер телефона":"Phone number","Адрес":"Address","Введите адрес...":"Enter address...","Описание / Комментарий":"Description / notes","Подробности, договорённости, заметки...":"Details, arrangements, notes...","Прикреплённые фото":"Attached photos","Добавить новые фото (до 5 всего)":"Add photos (up to 5 total)","Сохранить заказ":"Save job","Детали записи":"Entry details","Сформировать Estimate":"Create estimate","+ Добавить ещё одну работу":"+ Add another task","Обновить предпросмотр Estimate ↻":"Refresh estimate preview ↻","Коды доступа":"Access codes","Однократно назначь два кода. Дальше каждый входит через одну и ту же страницу только по своему коду.":"Set two access codes once. Both users use the same page with their own code.","Код владельца (5 цифр)":"Owner code (5 digits)","Код гостя (4 цифры)":"Guest code (4 digits)","Сохранить оба кода":"Save both codes","Январь":"January","Февраль":"February","Март":"March","Апрель":"April","Май":"May","Июнь":"June","Июль":"July","Август":"August","Сентябрь":"September","Октябрь":"October","Ноябрь":"November","Декабрь":"December","Записей за месяц:":"Entries this month:","На этот день записей нет":"No entries for this day","Личное мероприятие":"Appointment","✓ Выполнено (получено":"✓ Completed (net received","чистыми за день)":"net for the day)","чистыми)":"net)","⏳ В работе (":"⏳ In progress ("," дн.":" days","Без названия":"Untitled","Не указано":"Not specified","Не указан":"Not specified","Адрес не указан":"No address","Время:":"Time:","Клиент:":"Client:","Клиент":"Client","Клиенты не найдены":"No clients found","Имя:":"Name:","Телефон:":"Phone:","Адрес:":"Address:","История записей пуста":"No history","Дата:":"Date:","Нет загруженных фото":"No photos uploaded","Новая запись (копия)":"New entry (copy)","Редактирование записи":"Edit entry","Новое мероприятие":"New appointment","Новый Estimate":"New estimate","Новый заказ":"New job","💬 Написать SMS":"💬 Text client","Фотографии":"Photos","Статус заказа на день":"Daily job status","✓ Выполнено (Получено:":"✓ Completed (Received:","— Изменить сумму":"— Change amount","⏳ В работе — Отметить выполненным":"⏳ In progress — Mark complete","Выполнено":"Completed","В работе":"In progress","Предварительная цена":"Estimated price","Цена и расчёт дохода":"Price and earnings","Ориентировочная сумма":"Estimated amount","Чистый заработок за этот день":"Net earnings for this day","Материалы:":"Materials:","📄 Сформировать Estimate":"📄 Create estimate","Название мероприятия":"Appointment name","Название Estimate":"Estimate title","Услуга":"Service","Дата / Время":"Date / time","Клиент / Участник":"Client / attendee","Телефон не указан":"No phone number","Телефон":"Phone","✏️ Редактировать":"✏️ Edit","➕ Ещё запись":"➕ Duplicate entry","Удалить всю запись":"Delete entire entry","Только просмотр. Эту запись может изменить её владелец.":"View only. Only the owner may change this entry.","Детали мероприятия":"Appointment details","Детали Estimate":"Estimate details","Детали заказа":"Job details","Не удалось найти запись. Обнови календарь и попробуй ещё раз.":"Entry not found. Refresh and try again.","Удалить фото":"Remove photo","Прикрепить фото к этой работе:":"Attach photo to this task:","Работа №":"Task #","Название работы (например, Fence Painting)":"Task title (e.g., Fence Painting)","Бюджет":"Basic","Стандарт ⭐":"Standard ⭐","Премиум":"Premium","Название":"Title","Цена $":"Price $","Описание":"Description","Не удалось выполнить перевод. Попробуй ещё раз.":"Translation failed. Try again.","У этого клиента не указан номер телефона!":"No phone number for this client!","Не удалось найти заказ. Обнови календарь и попробуй ещё раз.":"Job not found. Refresh and try again.","Укажи фактически полученную сумму за этот день ($). Эта сумма будет использоваться для расчёта дохода.":"Enter amount received today ($). This is used to calculate earnings.","Введи итоговую сумму, например 150.":"Enter final amount, e.g. 150.","Введи корректную сумму, например 150.":"Enter a valid amount, e.g. 150.","Не удалось сохранить итоговую сумму. Проверь подключение.":"Could not save amount. Check connection.","Не удалось изменить статус заказа.":"Could not update job status.","Удалить эту запись изо всех выбранных дней?":"Delete this entry from all selected days?","Не удалось удалить запись.":"Could not delete entry.","Пожалуйста, выбери хотя бы один день!":"Choose at least one day!","Сохранение...":"Saving...","Запись уже изменена или удалена. Откройте её заново.":"Entry changed or deleted. Open it again.","Не удалось сохранить запись. Проверь подключение Firebase.":"Could not save entry. Check Firebase connection.","Название мероприятия / Appointment":"Appointment title","Название Estimate / Вид работы":"Estimate / job title","Например: Doctor appointment, School meeting...":"e.g. Doctor appointment, School meeting...","Например: Kitchen repair estimate...":"e.g. Kitchen repair estimate...","Сохранить мероприятие":"Save appointment","Сохранить Estimate":"Save estimate","Нет доступа к базе календаря.":"No access to calendar database.","● Александр — владелец":"● Aleksandr — owner","Нет подключения к календарю.":"No calendar connection.","Первоначальная настройка кодов доступа":"Initial access code setup","Не удалось подтвердить владельца. Открой страницу в Safari или Chrome.":"Owner verification failed. Open in Safari or Chrome.","Нет соединения с Firebase. Попробуйте ещё раз.":"No Firebase connection. Try again.","В Firebase не включён вход по паролю.":"Password login is not enabled in Firebase.","Неверный код или доступ ещё не настроен.":"Incorrect code or access not configured.","Доступ не предоставлен или отозван.":"Access is unavailable or revoked.","Нет разрешения на календарь.":"No calendar permission.","Не удалось проверить доступ.":"Could not verify access.","— активен":"— enabled","— отключён":"— disabled","Закрыть доступ":"Revoke access","Разрешить доступ":"Allow access","Отозвать доступ?":"Revoke access?","Снова разрешить этому гостю видеть весь календарь?":"Allow this guest to view the calendar again?","Не удалось изменить доступ.":"Could not change access.","Не удалось загрузить список гостей.":"Could not load guests.","Сохраняем коды…":"Saving access codes…","Коды сохранены. Повторно вводить их не нужно.":"Access codes saved. No need to re-enter them.","Коды уже настроены. Для изменения существующих кодов требуется сброс старых учётных данных.":"Access codes are already configured. Changing them requires resetting old credentials.","Не удалось сохранить коды. Попробуйте ещё раз.":"Could not save codes. Try again.","Загрузка записей месяца — занятость ещё неизвестна":"Loading this month — availability is not confirmed","Не удалось загрузить записи месяца; занятость неизвестна. Переключите месяц или обновите страницу.":"Could not load this month; availability is unknown. Change month or refresh.","Занятость ещё неизвестна":"Availability not confirmed","Записи ещё загружаются; занятость неизвестна.":"Entries are still loading; availability unknown.","Загрузка истории клиентов…":"Loading client history…","Не удалось загрузить историю клиентов.":"Could not load client history.","Подождите, пока календарь проверит занятость.":"Wait for the calendar to confirm availability.","История не загружена. Удаление отменено.":"History could not load. Deletion canceled.","История не загружена. Изменения не сохранены.":"History could not load. Changes were not saved."};
+const ui=(ru,en)=>currentRole?.role==='guest'?en:ru;
+const staticUiNodes=[], staticUiAttrs=[];
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let cursor;
+const ownerUi={'Aleksandr Ivanov Schedule':'Календарь Александра Иванова','Estimate':'Смета','🌐 Translate Everything':'🌐 Перевести всё','🖨 Print / Save PDF':'🖨 Печать / сохранить PDF','💬 Send SMS':'💬 Отправить SMS'};
+while(cursor=walker.nextNode()){
+ if(cursor.parentElement.closest('script,style')) continue;
+ const v=cursor.nodeValue,k=v.trim(),e=UI_CATALOG[k]||k,r=ownerUi[k]||k;
+ if(e!==r)staticUiNodes.push({node:cursor,ru:v.replace(k,r),en:v.replace(k,e)});
+}
+for(const el of document.querySelectorAll('[placeholder],[aria-label]'))for(const attr of ['placeholder','aria-label']){
+ const value=el.getAttribute(attr); if(value&&UI_CATALOG[value])staticUiAttrs.push({el,attr,value,en:UI_CATALOG[value]});
+}
+function setCalendarUiLanguage(){
+ const lang=currentRole?.role==='guest'?'en':'ru';
+ document.documentElement.lang=lang;
+ for(const x of staticUiNodes)x.node.nodeValue=lang==='en'?x.en:x.ru;
+ for(const x of staticUiAttrs)x.el.setAttribute(x.attr,lang==='en'?x.en:x.value);
+ updateFormType();
+}
+const translationCache=new Map(), translationQueue=[], pendingTranslationNodes=new WeakSet();
+let translationActive=0, translationEpoch=0;
+function resetJobTranslations(){translationEpoch++; translationQueue.length=0; translationCache.clear();}
+function jobText(v){
+ const s=String(v||'');
+ return '<span data-job-translate="'+escapeHtml(s)+'" style="white-space:pre-wrap">'+escapeHtml(s)+'</span>';
+}
+function translateVisibleNode(el){
+ if(!currentRole||!el.isConnected||pendingTranslationNodes.has(el))return;
+ const src=el.dataset.jobTranslate,target=currentRole.role==='guest'?'en':'ru';
+ if(!src||(target==='en'&&!/[А-Яа-яЁё]/.test(src))||(target==='ru'&&!/[A-Za-z]/.test(src)))return;
+ pendingTranslationNodes.add(el);
+ const epoch=translationEpoch, uid=currentUser?.uid;
+ translationQueue.push({el,src,target,epoch,uid});pumpJobTranslations();
+}
+function pumpJobTranslations(){
+ while(translationActive<3&&translationQueue.length){
+ const q=translationQueue.shift();
+ if(q.epoch!==translationEpoch||q.uid!==currentUser?.uid||!q.el.isConnected)continue;
+ translationActive++;
+ const key=q.target+'\u0000'+q.src;
+ let promise=translationCache.get(key);
+ if(!promise){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),5000);
+  promise=fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+q.target+'&dt=t&q='+encodeURIComponent(q.src),{signal:ctrl.signal,referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw Error('translate');return r.json();}).then(d=>d?.[0]?.map(x=>x[0]).join('')||q.src).catch(()=>{translationCache.delete(key);return q.src;}).finally(()=>clearTimeout(timer));
+  translationCache.set(key,promise);
+ }
+ promise.then(out=>{
+ if(q.epoch===translationEpoch&&q.uid===currentUser?.uid&&q.el.isConnected&&q.el.dataset.jobTranslate===q.src&&(currentRole?.role==='guest'?'en':'ru')===q.target){
+  q.el.textContent=out; if(out!==q.src)q.el.title=q.src;
+ }
+ }).finally(()=>{translationActive--;pumpJobTranslations();});
+ }
+}
+const translateObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){translateObserver.unobserve(e.target);translateVisibleNode(e.target);}}):null;
+const jobTranslationObserver=new MutationObserver(records=>{
+ for(const rec of records)for(const n of rec.addedNodes){
+ if(n.nodeType!==1)continue;
+ const nodes=[...(n.matches('[data-job-translate]')?[n]:[]),...n.querySelectorAll('[data-job-translate]')];
+ for(const el of nodes)translateObserver?translateObserver.observe(el):translateVisibleNode(el);
+ }
+});
+jobTranslationObserver.observe(document.getElementById('calendar-app'),{childList:true,subtree:true});
+
         const ownerEmail = "aristorh@gmail.com";
         let setupMode = new URLSearchParams(location.search).get('setup') === '1';
         function finishSetupMode() {
@@ -1058,7 +1122,7 @@
             history.replaceState(null, '', url.href);
             document.getElementById('calendar-login-form').hidden = false;
             document.getElementById('owner-google-login').hidden = true;
-            document.getElementById('login-hint').textContent = 'Введите код доступа';
+            document.getElementById('login-hint').textContent = ui('Введите код доступа',"Enter access code");
         }
         const PIN_ACCOUNTS = {admin:'calendar-owner-61c9f43b@calendar.invalid',guest:'calendar-guest-61c9f43b@calendar.invalid'};
         // The PIN itself is never stored in the page or database. Auth verifies the derived password.
@@ -1074,6 +1138,7 @@
         const ownerKey = job => isGuestJob(job) ? job.ownerUid : '__owner__';
         const canEdit = job => !!job && !!currentUser && (isAdmin() || (currentRole?.canEditOwn === true && isGuestJob(job) && job.ownerUid === currentUser.uid));
         const ownerLabel = job => isGuestJob(job) ? (job.ownerName || 'Гость') : 'Александр';
+        const displayOwnerLabel = job => isGuestJob(job) ? ((job.ownerName && job.ownerName!=='Гость')?job.ownerName:ui('Гость','Guest')):ui('Александр','Aleksandr');
         const safeKey = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v);
         const safePhoto = v => typeof v === 'string' && /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';
         function normalizeJobs(raw) {
@@ -1109,7 +1174,9 @@
         }
         function lockCalendar() {
             if (jobsRef) { jobsRef.off(); jobsRef = null; }
-            currentRole = null;
+            monthGeneration++; monthReady=false; clientHistoryData={}; clientsReady=false;
+            if (settleMonth) { settleMonth(false); settleMonth=null; }
+            currentRole = null; resetJobTranslations(); setCalendarUiLanguage();
             document.getElementById('pin-setup-form').reset();
             document.getElementById('guest-list').replaceChildren();
             jobsData = {};
@@ -1135,11 +1202,11 @@
             const button = document.getElementById('calendar-login-btn');
             const form = document.getElementById('calendar-login-form');
             const googleButton = document.getElementById('owner-google-login');
-            if (!configured) { form.hidden = true; showLoginError('Нет подключения к календарю.'); return; }
+            if (!configured) { form.hidden = true; showLoginError(ui('Нет подключения к календарю.',"No calendar connection.")); return; }
             if (setupMode) {
                 form.hidden = true;
                 googleButton.hidden = false;
-                document.getElementById('login-hint').textContent = 'Первоначальная настройка кодов доступа';
+                document.getElementById('login-hint').textContent = ui('Первоначальная настройка кодов доступа',"Initial access code setup");
                 googleButton.addEventListener('click', async () => {
                     googleButton.disabled = true; showLoginError('');
                     try {
@@ -1147,7 +1214,7 @@
                         const provider = new firebase.auth.GoogleAuthProvider();
                         provider.setCustomParameters({login_hint: ownerEmail});
                         await auth.signInWithPopup(provider);
-                    } catch (_) { showLoginError('Не удалось подтвердить владельца. Открой страницу в Safari или Chrome.'); }
+                    } catch (_) { showLoginError(ui('Не удалось подтвердить владельца. Открой страницу в Safari или Chrome.',"Owner verification failed. Open in Safari or Chrome.")); }
                     finally { googleButton.disabled = false; }
                 });
             }
@@ -1159,7 +1226,7 @@
                     await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
                     await auth.signInWithEmailAndPassword(pin.length === 5 ? PIN_ACCOUNTS.admin : PIN_ACCOUNTS.guest, await pinPassword(pin));
                     password.value = '';
-                } catch (error) { showLoginError(error.code === 'auth/network-request-failed' ? 'Нет соединения с Firebase. Попробуйте ещё раз.' : error.code === 'auth/operation-not-allowed' ? 'В Firebase не включён вход по паролю.' : 'Неверный код или доступ ещё не настроен.'); }
+                } catch (error) { showLoginError(error.code === 'auth/network-request-failed' ? ui('Нет соединения с Firebase. Попробуйте ещё раз.',"No Firebase connection. Try again.") : error.code === 'auth/operation-not-allowed' ? ui('В Firebase не включён вход по паролю.',"Password login is not enabled in Firebase.") : ui('Неверный код или доступ ещё не настроен.',"Incorrect code or access not configured.")); }
                 finally { button.disabled = false; }
             });
             auth.onAuthStateChanged(async user => {
@@ -1178,24 +1245,23 @@
                         if (auth.currentUser?.uid !== user.uid) return;
                         const role = snap.val();
                         if (!role || role.enabled !== true || !['admin','guest'].includes(role.role) || (role.role === 'guest' && role.canView !== true) || (setupMode && role.role !== 'admin')) {
-                            lockCalendar(); showLoginError('Доступ не предоставлен или отозван.'); auth.signOut(); return;
+                            lockCalendar(); showLoginError(ui('Доступ не предоставлен или отозван.',"Access is unavailable or revoked.")); auth.signOut(); return;
                         }
                         applyCalendarRole(role);
-                    }, () => { lockCalendar(); showLoginError('Нет разрешения на календарь.'); auth.signOut(); });
-                } catch (_) { lockCalendar(); showLoginError('Не удалось проверить доступ.'); await auth.signOut(); }
+                    }, () => { lockCalendar(); showLoginError(ui('Нет разрешения на календарь.',"No calendar permission.")); auth.signOut(); });
+                } catch (_) { lockCalendar(); showLoginError(ui('Не удалось проверить доступ.',"Could not verify access.")); await auth.signOut(); }
             });
         }
 
         function applyCalendarRole(role) {
-            currentRole = role; showLoginError('');
-            document.getElementById('session-user').textContent = isAdmin() ? '● Александр — владелец' : '■ ' + (role.name || 'Гость');
+            currentRole = role; setCalendarUiLanguage(); showLoginError('');
+            document.getElementById('session-user').textContent = isAdmin() ? ui('● Александр — владелец',"● Aleksandr — owner") : '■ ' + ((role.name&&role.name!=='Гость')?role.name:ui('Гость','Guest'));
             document.getElementById('access-manager-button').hidden = !isAdmin();
             document.querySelectorAll('.jobs-section .btn-add, .jobs-section .btn-event').forEach(el => el.hidden = !canAdd());
             const addClient = document.getElementById('add-job-for-client-btn'); if (addClient) addClient.hidden = !canAdd();
             document.getElementById('calendar-login').hidden = true;
             document.getElementById('calendar-app').hidden = false;
-            if (!jobsRef) initDataSync();
-            else { renderCalendar(); renderJobs(); calculateRevenue(); }
+            initDataSync();
             if (setupMode && isAdmin()) { finishSetupMode(); openAccessManager(); }
         }
         function closeAccessManager() {
@@ -1217,16 +1283,29 @@
                 for (const [uid, role] of Object.entries(snap.val() || {})) {
                     if (role?.role !== 'guest') continue;
                     const row = document.createElement('div'); row.className = 'calendar-session';
-                    const name = document.createElement('span'); name.textContent = (role.name || 'Гость') + (role.enabled ? ' — активен' : ' — отключён');
-                    const toggle = document.createElement('button'); toggle.type = 'button'; toggle.textContent = role.enabled ? 'Закрыть доступ' : 'Разрешить доступ';
+                    const name = document.createElement('span'); name.textContent = ((role.name&&role.name!=='Гость')?role.name:ui('Гость','Guest')) + (role.enabled ? ui(' — активен'," — enabled") : ui(' — отключён'," — disabled"));
+                    const toggle = document.createElement('button'); toggle.type = 'button'; toggle.textContent = role.enabled ? ui('Закрыть доступ',"Revoke access") : ui('Разрешить доступ',"Allow access");
                     toggle.onclick = async () => {
-                        if (!isAdmin() || !confirm(role.enabled ? 'Отозвать доступ?' : 'Снова разрешить этому гостю видеть весь календарь?')) return;
+                        if (!isAdmin() || !confirm(role.enabled ? ui('Отозвать доступ?',"Revoke access?") : ui('Снова разрешить этому гостю видеть весь календарь?',"Allow this guest to view the calendar again?"))) return;
                         try { await db.ref('calendarAccess/' + uid).update({enabled: !role.enabled}); await renderGuestList(); }
-                        catch (_) { document.getElementById('invite-status').textContent = 'Не удалось изменить доступ.'; }
+                        catch (_) { document.getElementById('invite-status').textContent = ui('Не удалось изменить доступ.',"Could not change access."); }
                     };
-                    row.append(name,toggle); list.append(row);
+                    const ownEdit = document.createElement('button'); ownEdit.type='button';
+                    ownEdit.textContent=role.canEditOwn===true ? 'Свои записи: редактирование разрешено' : 'Разрешить редактирование своих записей';
+                    ownEdit.disabled=role.canEditOwn===true || role.enabled!==true;
+                    ownEdit.onclick=async()=>{
+                        if(!isAdmin() || role.role!=='guest' || role.enabled!==true || role.canEditOwn===true)return;
+                        if(!confirm('Разрешить этому гостю изменять и удалять только его собственные записи?'))return;
+                        try{
+                            const fresh=(await db.ref('calendarAccess/'+uid).once('value')).val();
+                            if(!isAdmin()||fresh?.role!=='guest'||fresh.enabled!==true)return;
+                            await db.ref('calendarAccess/'+uid).update({canEditOwn:true});
+                            await renderGuestList();
+                        } catch(_){document.getElementById('invite-status').textContent='Не удалось обновить права гостя.';}
+                    };
+                    row.append(name,toggle,ownEdit); list.append(row);
                 }
-            } catch (_) { document.getElementById('invite-status').textContent = 'Не удалось загрузить список гостей.'; }
+            } catch (_) { document.getElementById('invite-status').textContent = ui('Не удалось загрузить список гостей.',"Could not load guests."); }
         }
         document.getElementById('pin-setup-form').addEventListener('submit', async event => {
             event.preventDefault();
@@ -1234,7 +1313,7 @@
             const ownerPin = document.getElementById('owner-pin').value, guestPin = document.getElementById('guest-pin').value;
             const status = document.getElementById('invite-status'), button = document.getElementById('pin-setup-btn');
             if (!/^[0-9]{5}$/.test(ownerPin) || !/^[0-9]{4}$/.test(guestPin)) return;
-            button.disabled = true; status.textContent = 'Сохраняем коды…';
+            button.disabled = true; status.textContent = ui('Сохраняем коды…',"Saving access codes…");
             let secondary = null, secondaryAuth = null;
             try {
                 secondary = firebase.initializeApp(firebaseConfig,'calendar-pin-setup-' + Date.now());
@@ -1262,9 +1341,9 @@
                 document.getElementById('pin-setup-form').reset();
                 finishSetupMode();
                 closeAccessManager();
-                alert('Коды сохранены. Повторно вводить их не нужно.');
+                alert(ui('Коды сохранены. Повторно вводить их не нужно.',"Access codes saved. No need to re-enter them."));
             } catch (error) {
-                status.textContent = error.code === 'auth/wrong-password' || error.code === 'auth/invalid-login-credentials' ? 'Коды уже настроены. Для изменения существующих кодов требуется сброс старых учётных данных.' : 'Не удалось сохранить коды. Попробуйте ещё раз.';
+                status.textContent = error.code === 'auth/wrong-password' || error.code === 'auth/invalid-login-credentials' ? ui('Коды уже настроены. Для изменения существующих кодов требуется сброс старых учётных данных.',"Access codes are already configured. Changing them requires resetting old credentials.") : ui('Не удалось сохранить коды. Попробуйте ещё раз.',"Could not save codes. Try again.");
             } finally {
                 if (secondaryAuth) await secondaryAuth.signOut().catch(()=>{});
                 if (secondary) await secondary.delete().catch(()=>{});
@@ -1276,6 +1355,16 @@
         let formViewDate = new Date();
         let selectedDateStr = localDateString(new Date());
         let jobsData = {};
+        let monthReady = false, monthGeneration = 0, settleMonth = null, clientHistoryData = {}, clientsReady=false;
+        function monthKey(date) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`; }
+        function sameCalendarSession(uid,generation,role) { return currentRole === role && currentUser?.uid === uid && monthGeneration === generation && !!currentRole; }
+        async function readCompleteHistory() {
+            const uid=currentUser?.uid, generation=monthGeneration, role=currentRole;
+            if (!role || !uid) throw new Error('No calendar access');
+            const snap=await db.ref('jobs').once('value');
+            if (!sameCalendarSession(uid,generation,role)) throw new Error('Calendar context changed');
+            return normalizeJobs(snap.val());
+        }
         let selectedStartTime = "8:00 am";
         let selectedJobDates = [];
         let editingJobId = null;
@@ -1330,25 +1419,25 @@
             pricing.style.display = isEvent ? 'none' : 'grid';
 
             titleLabel.innerText = isEvent
-                ? 'Название мероприятия / Appointment'
+                ? ui('Название мероприятия / Appointment',"Appointment title")
                 : type === 'estimate'
-                    ? 'Название Estimate / Вид работы'
-                    : 'Название услуги / Вид работы';
+                    ? ui('Название Estimate / Вид работы',"Estimate / job title")
+                    : ui('Название услуги / Вид работы',"Service / job title");
 
             titleInput.placeholder = isEvent
-                ? 'Например: Doctor appointment, School meeting...'
+                ? ui('Например: Doctor appointment, School meeting...',"e.g. Doctor appointment, School meeting...")
                 : type === 'estimate'
-                    ? 'Например: Kitchen repair estimate...'
-                    : 'Например: Fascia Repair, Painting...';
+                    ? ui('Например: Kitchen repair estimate...',"e.g. Kitchen repair estimate...")
+                    : ui('Например: Fascia Repair, Painting...',"e.g. Fascia Repair, Painting...");
 
             document.getElementById('price').required = false;
             document.getElementById('materials').required = false;
 
             saveBtn.innerText = isEvent
-                ? 'Сохранить мероприятие'
+                ? ui('Сохранить мероприятие',"Save appointment")
                 : type === 'estimate'
-                    ? 'Сохранить Estimate'
-                    : 'Сохранить заказ';
+                    ? ui('Сохранить Estimate',"Save estimate")
+                    : ui('Сохранить заказ',"Save job");
         }
 
         function initTimePicker() {
@@ -1383,8 +1472,8 @@
             const month = formViewDate.getMonth();
 
             const monthNames = [
-                "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-                "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+                ui("Январь","January"), ui("Февраль","February"), ui("Март","March"), ui("Апрель","April"), ui("Май","May"), ui("Июнь","June"),
+                ui("Июль","July"), ui("Август","August"), ui("Сентябрь","September"), ui("Октябрь","October"), ui("Ноябрь","November"), ui("Декабрь","December")
             ];
 
             title.innerText = `${monthNames[month]} ${year}`;
@@ -1420,26 +1509,39 @@
         }
 
         function initDataSync() {
-            document.getElementById('calendar-load-status').textContent = 'Загрузка записей…';
-            jobsRef = db.ref('jobs');
-            jobsRef.on('value', snapshot => {
-                if (!currentRole) return;
-                jobsData = normalizeJobs(snapshot.val());
-                const count = Object.values(jobsData).reduce((n,entries)=>n+Object.keys(entries).length,0);
-                document.getElementById('calendar-load-status').textContent = 'Записей в базе: ' + count;
-                renderCalendar();
-                renderJobs();
-                calculateRevenue();
-            }, error => {
-                console.error('Firebase read error:', error);
-                lockCalendar(); showLoginError('Нет доступа к базе календаря.');
+            if (jobsRef) jobsRef.off();
+            if (settleMonth) { settleMonth(false); settleMonth=null; }
+            const generation=++monthGeneration, uid=currentUser?.uid, role=currentRole;
+            monthReady=false; jobsData={};
+            const status=document.getElementById('calendar-load-status');
+            status.textContent=ui('Загрузка записей месяца — занятость ещё неизвестна',"Loading this month — availability is not confirmed");
+            renderCalendar(); renderJobs(); calculateRevenue();
+            const month=monthKey(viewDate);
+            const query=db.ref('jobs').orderByKey().startAt(month+'-01').endAt(month+'-31');
+            jobsRef=query;
+            return new Promise(resolve=>{
+                settleMonth=resolve;
+                query.on('value',snapshot=>{
+                    if (!sameCalendarSession(uid,generation,role) || jobsRef!==query) return;
+                    jobsData=normalizeJobs(snapshot.val()); monthReady=true;
+                    const count=Object.values(jobsData).reduce((n,entries)=>n+Object.keys(entries).length,0);
+                    status.textContent=ui('Записей за месяц: ',"Entries this month: ")+count;
+                    renderCalendar(); renderJobs(); calculateRevenue();
+                    if(settleMonth){ settleMonth(true); settleMonth=null; }
+                },error=>{
+                    if (!sameCalendarSession(uid,generation,role) || jobsRef!==query) return;
+                    console.error('Firebase read error:',error); monthReady=false; jobsData={};
+                    status.textContent=ui('Не удалось загрузить записи месяца; занятость неизвестна. Переключите месяц или обновите страницу.',"Could not load this month; availability is unknown. Change month or refresh.");
+                    renderCalendar(); renderJobs(); calculateRevenue();
+                    if(settleMonth){ settleMonth(false); settleMonth=null; }
+                });
             });
         }
 
         function changeMonth(direction) {
-            viewDate.setMonth(viewDate.getMonth() + direction);
-            renderCalendar();
-            calculateRevenue();
+            viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+direction,1);
+            const today=new Date(); selectedDateStr=localDateString(monthKey(today)===monthKey(viewDate)?today:viewDate);
+            initDataSync();
         }
 
         function getRecordType(job) {
@@ -1456,6 +1558,7 @@
         }
 
         function calculateRevenue() {
+            if(!monthReady){ for(const id of ['month-earned','month-materials','month-pending']) document.getElementById(id).innerText='—'; return; }
             let earnedNet = 0;
             let materialsTotal = 0;
             let pending = 0;
@@ -1497,8 +1600,8 @@
             const month = viewDate.getMonth();
 
             const monthNames = [
-                "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-                "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+                ui("Январь","January"), ui("Февраль","February"), ui("Март","March"), ui("Апрель","April"), ui("Май","May"), ui("Июнь","June"),
+                ui("Июль","July"), ui("Август","August"), ui("Сентябрь","September"), ui("Октябрь","October"), ui("Ноябрь","November"), ui("Декабрь","December")
             ];
 
             monthTitle.innerText = `${monthNames[month]} ${year}`;
@@ -1522,6 +1625,7 @@
                 number.className = 'day-number';
                 number.innerText = day;
                 cell.appendChild(number);
+                if(!monthReady){ const unknown=document.createElement('span'); unknown.textContent='…'; unknown.setAttribute('aria-label',ui('Занятость ещё неизвестна',"Availability not confirmed")); unknown.style.color='#64748b'; cell.appendChild(unknown); }
 
                 const dayJobs = jobsData[dayStr];
 
@@ -1542,7 +1646,7 @@
                         }
 
                         if (isGuestJob(job)) dot.classList.add('guest');
-                        dot.title = ownerLabel(job);
+                        dot.title = displayOwnerLabel(job);
                         dots.appendChild(dot);
                     });
 
@@ -1565,7 +1669,7 @@
 
             const [year, month, day] = selectedDateStr.split('-').map(Number);
 
-            title.innerText = new Date(year, month - 1, day).toLocaleDateString('ru-RU', {
+            title.innerText = new Date(year, month - 1, day).toLocaleDateString(ui('ru-RU',"en-US"), {
                 month: 'long',
                 day: 'numeric',
                 weekday: 'short'
@@ -1573,10 +1677,11 @@
 
             list.innerHTML = '';
 
+            if(!monthReady){list.textContent=ui('Записи ещё загружаются; занятость неизвестна.',"Entries are still loading; availability unknown."); return;}
             const dayJobs = jobsData[selectedDateStr];
 
             if (!dayJobs || Object.keys(dayJobs).length === 0) {
-                list.innerHTML = '<p style="text-align:center;color:#888;padding:15px;">На этот день записей нет</p>';
+                list.innerHTML = ui('<p style="text-align:center;color:#888;padding:15px;">На этот день записей нет</p>',"<p style=\"text-align:center;color:#888;padding:15px;\">No entries for this day</p>");
                 return;
             }
 
@@ -1610,25 +1715,19 @@
                 let statusHtml = '';
 
                 if (type === 'event') {
-                    statusHtml = '<span class="status-badge event">📅 Личное мероприятие</span>';
+                    statusHtml = ui('<span class="status-badge event">📅 Личное мероприятие</span>',"<span class=\"status-badge event\">📅 Appointment</span>");
                 } else if (type === 'estimate') {
-                    statusHtml = '<span class="status-badge estimate">Estimate — предварительная оценка</span>';
+                    statusHtml = ui('<span class="status-badge estimate">Estimate — предварительная оценка</span>',"<span class=\"status-badge estimate\">Estimate</span>");
                 } else if (job.completed) {
-                    statusHtml = `<span class="status-badge completed">✓ Выполнено (получено $${net.toFixed(2)} чистыми)</span>`;
+                    statusHtml = `${ui("<span class=\"status-badge completed\">✓ Выполнено (получено $","<span class=\"status-badge completed\">✓ Completed (net received $")}${net.toFixed(2)}${ui(" чистыми)</span>"," net)</span>")}`;
                 } else {
-                    statusHtml = `<span class="status-badge pending">⏳ В работе ($${net.toFixed(2)} чистыми за день)</span>`;
+                    statusHtml = `${ui("<span class=\"status-badge pending\">⏳ В работе ($","<span class=\"status-badge pending\">⏳ In progress ($")}${net.toFixed(2)}${ui(" чистыми за день)</span>"," net for the day)</span>")}`;
                 }
 
-                const photosHtml = job.photos && job.photos.length
-                    ? '<div class="photos-grid">' +
-                        job.photos.map(photo =>
-                            `<img src="${photo}" class="photo-thumb" onclick="openPhotoViewer('${photo}', event)">`
-                        ).join('') +
-                      '</div>'
-                    : '';
+                const photosHtml = job.photos?.length ? `<span class="job-time">📷 ${job.photos.length}</span>` : '';
 
                 const multiDay = job.dates && job.dates.length > 1
-                    ? `<span style="font-size:11px;background:#0f2c59;color:white;padding:1px 5px;border-radius:3px;">${job.dates.length} дн.</span>`
+                    ? `<span style="font-size:11px;background:#0f2c59;color:white;padding:1px 5px;border-radius:3px;">${job.dates.length}${ui(" дн.</span>"," days</span>")}`
                     : '';
 
                 const priceLabel = type === 'event'
@@ -1639,13 +1738,11 @@
 
                 card.innerHTML = `
                     ${statusHtml}
-                    <div class="owner-badge">${isGuestJob(job) ? '■' : '●'} ${escapeHtml(ownerLabel(job))}</div>
+                    <div class="owner-badge">${isGuestJob(job) ? '■' : '●'} ${escapeHtml(displayOwnerLabel(job))}</div>
                     <div class="job-card-header">
-                        <span>${escapeHtml(job.title || 'Без названия')} ${multiDay}</span>
-                        <span>${priceLabel}</span>
-                    </div>
-                    <div class="job-time">Время: ${escapeHtml(job.time || 'Не указано')} | Клиент: ${escapeHtml(job.client || 'Не указан')}</div>
-                    <div class="job-address">${escapeHtml(job.address || 'Адрес не указан')}</div>
+                        <span>${(job.title ? jobText(job.title) : escapeHtml(ui('Без названия','Untitled')))} ${multiDay}</span>
+                        <span>${priceLabel}${ui("</span>\n                    </div>\n                    <div class=\"job-time\">Время: ","</span>\n                    </div>\n                    <div class=\"job-time\">Time: ")}${escapeHtml(job.time || ui('Не указано',"Not specified"))}${ui(" | Клиент: "," | Client: ")}${escapeHtml(job.client || ui('Не указан',"Not specified"))}</div>
+                    <div class="job-address">${escapeHtml(job.address || ui('Адрес не указан',"No address"))}</div>
                     ${photosHtml}
                 `;
 
@@ -1666,8 +1763,8 @@
         function getAllClients() {
             const clients = Object.create(null);
 
-            Object.keys(jobsData).forEach(dateStr => {
-                Object.values(jobsData[dateStr] || {}).forEach(job => {
+            Object.keys(clientHistoryData).forEach(dateStr => {
+                Object.values(clientHistoryData[dateStr] || {}).forEach(job => {
                     const clientName = (job.client || '').trim() || (job.phone || '').trim();
 
                     if (!clientName) return;
@@ -1691,13 +1788,22 @@
             return clients;
         }
 
-        function openClientsModal() {
+        async function openClientsModal() {
+            const uid=currentUser?.uid, generation=monthGeneration, role=currentRole;
+            const container=document.getElementById('clients-list-container');
+            document.getElementById('clients-modal').style.display='flex';
+            clientHistoryData={}; clientsReady=false;
+            container.textContent=ui('Загрузка истории клиентов…',"Loading client history…");
+            try { clientHistoryData=await readCompleteHistory(); } catch(error){ if(sameCalendarSession(uid,generation,role))container.textContent=ui('Не удалось загрузить историю клиентов.',"Could not load client history."); return; }
+            if(!sameCalendarSession(uid,generation,role))return;
+            clientsReady=true;
             document.getElementById('client-search-input').value = '';
             renderClientsList();
             document.getElementById('clients-modal').style.display = 'flex';
         }
 
         function renderClientsList() {
+            if(!clientsReady)return;
             const container = document.getElementById('clients-list-container');
             const query = document.getElementById('client-search-input').value.toLowerCase().trim();
             const clients = getAllClients();
@@ -1710,7 +1816,7 @@
             );
 
             if (!keys.length) {
-                container.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">Клиенты не найдены</p>';
+                container.innerHTML = ui('<p style="text-align:center;color:#888;padding:20px;">Клиенты не найдены</p>',"<p style=\"text-align:center;color:#888;padding:20px;\">No clients found</p>");
                 return;
             }
 
@@ -1729,16 +1835,13 @@
             const clientInfo = clients[clientKey] || { name: clientKey, phone: '', address: '' };
 
             document.getElementById('client-history-title').innerText =
-                clientInfo.name || clientInfo.phone || 'Клиент';
+                clientInfo.name || clientInfo.phone || ui('Клиент',"Client");
 
-            document.getElementById('client-details-summary').innerHTML = `
-                <div><strong>Имя:</strong> ${escapeHtml(clientInfo.name || '—')}</div>
-                <div><strong>Телефон:</strong> ${
+            document.getElementById('client-details-summary').innerHTML = `${ui("\n                <div><strong>Имя:</strong> ","\n                <div><strong>Name:</strong> ")}${escapeHtml(clientInfo.name || '—')}${ui("</div>\n                <div><strong>Телефон:</strong> ","</div>\n                <div><strong>Phone:</strong> ")}${
                     clientInfo.phone
                         ? `<a href="tel:${escapeHtml(clientInfo.phone)}">${escapeHtml(clientInfo.phone)}</a>`
                         : '—'
-                }</div>
-                <div><strong>Адрес:</strong> ${escapeHtml(clientInfo.address || '—')}</div>
+                }${ui("</div>\n                <div><strong>Адрес:</strong> ","</div>\n                <div><strong>Address:</strong> ")}${escapeHtml(clientInfo.address || '—')}</div>
             `;
 
             const jobsList = document.getElementById('client-jobs-list');
@@ -1746,9 +1849,9 @@
 
             const clientJobs = [];
 
-            Object.keys(jobsData).forEach(dateStr => {
-                Object.keys(jobsData[dateStr] || {}).forEach(id => {
-                    const job = jobsData[dateStr][id];
+            Object.keys(clientHistoryData).forEach(dateStr => {
+                Object.keys(clientHistoryData[dateStr] || {}).forEach(id => {
+                    const job = clientHistoryData[dateStr][id];
 
                     const matchesName = job.client &&
                         job.client.trim().toLowerCase() === clientKey.toLowerCase();
@@ -1765,7 +1868,7 @@
             clientJobs.sort((a, b) => b.date.localeCompare(a.date));
 
             if (!clientJobs.length) {
-                jobsList.innerHTML = '<p style="color:#888;text-align:center;">История записей пуста</p>';
+                jobsList.innerHTML = ui('<p style="color:#888;text-align:center;">История записей пуста</p>',"<p style=\"color:#888;text-align:center;\">No history</p>");
             } else {
                 clientJobs.forEach(job => {
                     const card = document.createElement('div');
@@ -1779,19 +1882,18 @@
 
                     card.innerHTML = `
                         <div class="job-card-header">
-                            <span>${escapeHtml(job.title || 'Без названия')}</span>
-                            <span>${type === 'event' ? '' : type === 'estimate' ? 'ESTIMATE' : '$' + getDayPrice(job).toFixed(2)}</span>
-                        </div>
-                        <div class="job-time">Дата: <strong>${job.date}</strong> | Время: ${escapeHtml(job.time || '—')}</div>
-                        <div class="job-address">${escapeHtml(job.address || 'Адрес не указан')}</div>
+                            <span>${(job.title ? jobText(job.title) : escapeHtml(ui('Без названия','Untitled')))}</span>
+                            <span>${type === 'event' ? '' : type === 'estimate' ? 'ESTIMATE' : '$' + getDayPrice(job).toFixed(2)}${ui("</span>\n                        </div>\n                        <div class=\"job-time\">Дата: <strong>","</span>\n                        </div>\n                        <div class=\"job-time\">Date: <strong>")}${job.date}${ui("</strong> | Время: ","</strong> | Time: ")}${escapeHtml(job.time || '—')}</div>
+                        <div class="job-address">${escapeHtml(job.address || ui('Адрес не указан',"No address"))}</div>
                     `;
 
-                    card.onclick = () => {
+                    card.onclick = async () => {
                         selectedDateStr = job.date;
-                        closeModal('client-history-modal');
-                        closeModal('clients-modal');
-                        renderCalendar();
-                        openDetailsModal(job.id, job);
+                        const [y,m]=job.date.split('-').map(Number); viewDate=new Date(y,m-1,1);
+                        closeModal('client-history-modal'); closeModal('clients-modal');
+                        const loaded=await initDataSync();
+                        const fresh=jobsData[job.date]?.[job.id];
+                        if(loaded && currentRole && selectedDateStr===job.date && fresh) openDetailsModal(job.id,fresh);
                     };
 
                     jobsList.appendChild(card);
@@ -1820,7 +1922,7 @@
             container.innerHTML = '';
 
             if (!existingPhotos || existingPhotos.length === 0) {
-                container.innerHTML = '<span style="font-size:12px;color:#888;">Нет загруженных фото</span>';
+                container.innerHTML = ui('<span style="font-size:12px;color:#888;">Нет загруженных фото</span>',"<span style=\"font-size:12px;color:#888;\">No photos uploaded</span>");
                 return;
             }
 
@@ -1855,6 +1957,7 @@
 
         function openAddModal(editingJobData = null, rawId = null, isDuplicate = false, requestedType = null) {
             if (!currentRole || (editingJobData && !isDuplicate ? !canEdit(editingJobData) : !canAdd())) return;
+            if(!monthReady){ alert(ui('Подождите, пока календарь проверит занятость.',"Wait for the calendar to confirm availability.")); return; }
             editingOwner = editingJobData && !isDuplicate ? editingJobData : null;
             document.getElementById('job-form').reset();
             existingPhotos = [];
@@ -1863,11 +1966,11 @@
                 if (isDuplicate) {
                     editingJobId = null;
                     editingJobGroupId = null;
-                    document.getElementById('add-modal-title').innerText = 'Новая запись (копия)';
+                    document.getElementById('add-modal-title').innerText = ui('Новая запись (копия)',"New entry (copy)");
                 } else {
                     editingJobId = rawId;
                     editingJobGroupId = editingJobData.groupId || rawId;
-                    document.getElementById('add-modal-title').innerText = 'Редактирование записи';
+                    document.getElementById('add-modal-title').innerText = ui('Редактирование записи',"Edit entry");
                 }
 
                 selectedJobDates = [...(editingJobData.dates || [selectedDateStr])];
@@ -1890,10 +1993,10 @@
 
                 document.getElementById('add-modal-title').innerText =
                     requestedType === 'event'
-                        ? 'Новое мероприятие'
+                        ? ui('Новое мероприятие',"New appointment")
                         : requestedType === 'estimate'
-                            ? 'Новый Estimate'
-                            : 'Новый заказ';
+                            ? ui('Новый Estimate',"New estimate")
+                            : ui('Новый заказ',"New job");
 
                 document.getElementById('title').value =
                     requestedType === 'event' ? '' : requestedType === 'estimate' ? 'Estimate' : 'Repair Services';
@@ -1939,11 +2042,11 @@
             const smsText = job.client ? `Hi ${job.client}, ` : 'Hi, ';
 
             const smsButtonHtml = job.phone && editable
-                ? `<a class="btn-action" style="background:#2e7d32;color:white;display:block;text-align:center;" href="sms:${escapeHtml(encodeURIComponent(job.phone))}?body=${escapeHtml(encodeURIComponent(smsText))}">💬 Написать SMS</a>`
+                ? `<a class="btn-action" style="background:#2e7d32;color:white;display:block;text-align:center;" href="sms:${escapeHtml(encodeURIComponent(job.phone))}?body=${escapeHtml(encodeURIComponent(smsText))}${ui("\">💬 Написать SMS</a>","\">💬 Text client</a>")}`
                 : '';
 
             const photosHtml = job.photos && job.photos.length
-                ? `<div class="detail-row"><div class="detail-label">Фотографии</div><div class="photos-grid">${
+                ? `${ui("<div class=\"detail-row\"><div class=\"detail-label\">Фотографии</div><div class=\"photos-grid\">","<div class=\"detail-row\"><div class=\"detail-label\">Photos</div><div class=\"photos-grid\">")}${
                     job.photos.map(photo =>
                         `<img src="${photo}" class="photo-thumb" onclick="openPhotoViewer('${photo}', event)">`
                     ).join('')
@@ -1951,73 +2054,49 @@
                 : '';
 
             const descriptionHtml = job.description
-                ? `<div class="detail-row"><div class="detail-label">Описание / Комментарий</div><div class="detail-value" style="white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #e2e8f0;">${escapeHtml(job.description)}</div></div>`
+                ? `${ui("<div class=\"detail-row\"><div class=\"detail-label\">Описание / Комментарий</div><div class=\"detail-value\" style=\"white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #e2e8f0;\">","<div class=\"detail-row\"><div class=\"detail-label\">Description / notes</div><div class=\"detail-value\" style=\"white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #e2e8f0;\">")}${jobText(job.description)}</div></div>`
                 : '';
 
             const statusHtml = (!isEvent && !isEstimate && editable)
-                ? `<div class="detail-row">
-                    <div class="detail-label">Статус заказа на день</div>
-                    <div class="detail-value">
-                        <button class="btn-action" style="background:${job.completed ? '#2e7d32' : '#ed6c02'};color:white;"
+                ? `${ui("<div class=\"detail-row\">\n                    <div class=\"detail-label\">Статус заказа на день</div>\n                    <div class=\"detail-value\">\n                        <button class=\"btn-action\" style=\"background:","<div class=\"detail-row\">\n                    <div class=\"detail-label\">Daily job status</div>\n                    <div class=\"detail-value\">\n                        <button class=\"btn-action\" style=\"background:")}${job.completed ? '#2e7d32' : '#ed6c02'};color:white;"
                             onclick="toggleStatus('${id}', ${!job.completed}, '${dayPrice}')">
                             ${job.completed
-                                ? `✓ Выполнено (Получено: $${netEarned.toFixed(2)}) — Изменить сумму`
-                                : '⏳ В работе — Отметить выполненным'}
+                                ? `${ui("✓ Выполнено (Получено: $","✓ Completed (Received: $")}${netEarned.toFixed(2)}${ui(") — Изменить сумму",") — Change amount")}`
+                                : ui('⏳ В работе — Отметить выполненным',"⏳ In progress — Mark complete")}
                         </button>
                     </div>
                 </div>`
-                : `<div class="detail-row">
-                    <div class="detail-label">Тип записи</div>
-                    <div class="detail-value">${isEvent ? 'Личное мероприятие / Appointment' : isEstimate ? 'Estimate — предварительная оценка' : job.completed ? 'Выполнено' : 'В работе'}</div>
+                : `${ui("<div class=\"detail-row\">\n                    <div class=\"detail-label\">Тип записи</div>\n                    <div class=\"detail-value\">","<div class=\"detail-row\">\n                    <div class=\"detail-label\">Entry type</div>\n                    <div class=\"detail-value\">")}${isEvent ? ui('Личное мероприятие / Appointment',"Appointment") : isEstimate ? ui('Estimate — предварительная оценка',"Estimate") : job.completed ? ui('Выполнено',"Completed") : ui('В работе',"In progress")}</div>
                 </div>`;
 
             const priceHtml = isEvent
                 ? ''
                 : `<div class="detail-row">
-                    <div class="detail-label">${isEstimate ? 'Предварительная цена' : 'Цена и расчёт дохода'}</div>
+                    <div class="detail-label">${isEstimate ? ui('Предварительная цена',"Estimated price") : ui('Цена и расчёт дохода',"Price and earnings")}</div>
                     <div class="detail-value">
-                        ${isEstimate ? 'Ориентировочная сумма' : 'Чистый заработок за этот день'}:
+                        ${isEstimate ? ui('Ориентировочная сумма',"Estimated amount") : ui('Чистый заработок за этот день',"Net earnings for this day")}:
                         <strong style="color:${isEstimate ? '#be185d' : '#2e7d32'};">$${netEarned.toFixed(2)}</strong>
-                        ${!isEstimate ? `<div style="font-size:12px;color:#666;margin-top:4px;">Материалы: $${dayMaterials.toFixed(2)}</div>` : ''}
+                        ${!isEstimate ? `${ui("<div style=\"font-size:12px;color:#666;margin-top:4px;\">Материалы: $","<div style=\"font-size:12px;color:#666;margin-top:4px;\">Materials: $")}${dayMaterials.toFixed(2)}</div>` : ''}
                     </div>
                 </div>`;
 
             const estimateButton = !isEvent && editable
                 ? `<button class="btn-action" style="background:#008b99;color:white;border:none;margin-top:10px;font-size:15px;font-weight:700;"
-                    onclick="openEstimateBuilderModalById('${id}')">📄 Сформировать Estimate</button>`
+                    onclick="openEstimateBuilderModalById('${id}${ui("')\">📄 Сформировать Estimate</button>","')\">📄 Create estimate</button>")}`
                 : '';
 
             body.innerHTML = `
-                <div class="owner-badge">${isGuestJob(job) ? '■' : '●'} ${escapeHtml(ownerLabel(job))}</div>
+                <div class="owner-badge">${isGuestJob(job) ? '■' : '●'} ${escapeHtml(displayOwnerLabel(job))}</div>
                 ${statusHtml}
 
                 <div class="detail-row">
-                    <div class="detail-label">${isEvent ? 'Название мероприятия' : isEstimate ? 'Название Estimate' : 'Услуга'}</div>
-                    <div class="detail-value"><strong>${escapeHtml(job.title || 'Без названия')}</strong></div>
+                    <div class="detail-label">${isEvent ? ui('Название мероприятия',"Appointment name") : isEstimate ? ui('Название Estimate',"Estimate title") : ui('Услуга',"Service")}</div>
+                    <div class="detail-value"><strong>${(job.title ? jobText(job.title) : escapeHtml(ui('Без названия','Untitled')))}</strong></div>
                 </div>
 
-                ${priceHtml}
-
-                <div class="detail-row">
-                    <div class="detail-label">Дата / Время</div>
-                    <div class="detail-value">${escapeHtml(selectedDateStr)} · ${escapeHtml(job.time || '—')}</div>
-                </div>
-
-                <div class="detail-row">
-                    <div class="detail-label">Клиент / Участник</div>
-                    <div class="detail-value">${escapeHtml(job.client || 'Не указан')}</div>
-                </div>
-
-                <div class="detail-row">
-                    <div class="detail-label">Телефон</div>
-                    <div class="detail-value">${job.phone ? `<a href="tel:${escapeHtml(job.phone)}" class="clickable-link">${escapeHtml(job.phone)}</a>` : '<span style="color:#d32f2f;">Телефон не указан</span>'}</div>
-                </div>
-
-                <div class="detail-row">
-                    <div class="detail-label">Адрес</div>
-                    <div class="detail-value">${job.address
+                ${priceHtml}${ui("\n\n                <div class=\"detail-row\">\n                    <div class=\"detail-label\">Дата / Время</div>\n                    <div class=\"detail-value\">","\n\n                <div class=\"detail-row\">\n                    <div class=\"detail-label\">Date / time</div>\n                    <div class=\"detail-value\">")}${escapeHtml(selectedDateStr)} · ${escapeHtml(job.time || '—')}<br>${escapeHtml((job.dates || [selectedDateStr]).join(', '))}${ui("</div>\n                </div>\n\n                <div class=\"detail-row\">\n                    <div class=\"detail-label\">Клиент / Участник</div>\n                    <div class=\"detail-value\">","</div>\n                </div>\n\n                <div class=\"detail-row\">\n                    <div class=\"detail-label\">Client / attendee</div>\n                    <div class=\"detail-value\">")}${escapeHtml(job.client || ui('Не указан',"Not specified"))}${ui("</div>\n                </div>\n\n                <div class=\"detail-row\">\n                    <div class=\"detail-label\">Телефон</div>\n                    <div class=\"detail-value\">","</div>\n                </div>\n\n                <div class=\"detail-row\">\n                    <div class=\"detail-label\">Phone</div>\n                    <div class=\"detail-value\">")}${job.phone ? `<a href="tel:${escapeHtml(job.phone)}" class="clickable-link">${escapeHtml(job.phone)}</a>` : ui('<span style="color:#d32f2f;">Телефон не указан</span>',"<span style=\"color:#d32f2f;\">No phone number</span>")}${ui("</div>\n                </div>\n\n                <div class=\"detail-row\">\n                    <div class=\"detail-label\">Адрес</div>\n                    <div class=\"detail-value\">","</div>\n                </div>\n\n                <div class=\"detail-row\">\n                    <div class=\"detail-label\">Address</div>\n                    <div class=\"detail-value\">")}${job.address
                         ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(job.address)}" target="_blank" class="clickable-link">📍 ${escapeHtml(job.address)}</a>`
-                        : 'Не указан'}</div>
+                        : ui('Не указан',"Not specified")}</div>
                 </div>
 
                 ${photosHtml}
@@ -2027,17 +2106,11 @@
 
                 ${editable ? `<div class="btn-grid-actions">
                     <button class="btn-action" style="background:#0f2c59;color:white;"
-                        onclick="editJobById('${id}')">✏️ Редактировать</button>
-                    <button class="btn-action" style="background:#2e7d32;color:white;"
-                        onclick="duplicateJobById('${id}')">➕ Ещё запись</button>
-                </div>
-
-                <button class="btn-action" style="background:#d32f2f;color:white;border-color:#d32f2f;margin-top:8px;"
-                    onclick="deleteJobGroup('${escapeHtml(job.groupId || id)}', '${selectedDateStr}', '${id}')">Удалить всю запись</button>` : '<p class="read-only-status">Только просмотр. Эту запись может изменить её владелец.</p>'}
+                        onclick="editJobById('${id}${ui("')\">✏️ Редактировать</button>\n                    <button class=\"btn-action\" style=\"background:#2e7d32;color:white;\"\n                        onclick=\"duplicateJobById('","')\">✏️ Edit</button>\n                    <button class=\"btn-action\" style=\"background:#2e7d32;color:white;\"\n                        onclick=\"duplicateJobById('")}${id}${ui("')\">➕ Ещё запись</button>\n                </div>\n\n                <button class=\"btn-action\" style=\"background:#d32f2f;color:white;border-color:#d32f2f;margin-top:8px;\"\n                    onclick=\"deleteJobGroup('","')\">➕ Duplicate entry</button>\n                </div>\n\n                <button class=\"btn-action\" style=\"background:#d32f2f;color:white;border-color:#d32f2f;margin-top:8px;\"\n                    onclick=\"deleteJobGroup('")}${escapeHtml(job.groupId || id)}', '${selectedDateStr}', '${id}${ui("')\">Удалить всю запись</button>","')\">Delete entire entry</button>")}` : ui('<p class="read-only-status">Только просмотр. Эту запись может изменить её владелец.</p>',"<p class=\"read-only-status\">View only. Only the owner may change this entry.</p>")}
             `;
 
             document.getElementById('details-modal-title').innerText =
-                isEvent ? 'Детали мероприятия' : isEstimate ? 'Детали Estimate' : 'Детали заказа';
+                isEvent ? ui('Детали мероприятия',"Appointment details") : isEstimate ? ui('Детали Estimate',"Estimate details") : ui('Детали заказа',"Job details");
 
             document.getElementById('details-modal').style.display = 'flex';
         }
@@ -2062,7 +2135,7 @@
         function openEstimateBuilderModalById(id) {
             const job = findJobById(id);
             if (!job) {
-                alert('Не удалось найти запись. Обнови календарь и попробуй ещё раз.');
+                alert(ui('Не удалось найти запись. Обнови календарь и попробуй ещё раз.',"Entry not found. Refresh and try again."));
                 return;
             }
             if (!canEdit(job)) return;
@@ -2167,41 +2240,24 @@
                     ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                         <img src="${task.photo}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;">
                         <button type="button" style="background:#d32f2f;color:white;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;"
-                            onclick="removeTaskPhoto(${index})">Удалить фото</button>
-                    </div>`
-                    : `<div style="margin-bottom:10px;">
-                        <label style="font-size:12px;color:#666;">Прикрепить фото к этой работе:</label>
-                        <input type="file" accept="image/*" onchange="handleTaskPhotoUpload(${index}, this)" style="font-size:12px;display:block;margin-top:4px;">
+                            onclick="removeTaskPhoto(${index}${ui(")\">Удалить фото</button>\n                    </div>",")\">Remove photo</button>\n                    </div>")}`
+                    : `${ui("<div style=\"margin-bottom:10px;\">\n                        <label style=\"font-size:12px;color:#666;\">Прикрепить фото к этой работе:</label>\n                        <input type=\"file\" accept=\"image/*\" onchange=\"handleTaskPhotoUpload(","<div style=\"margin-bottom:10px;\">\n                        <label style=\"font-size:12px;color:#666;\">Attach photo to this task:</label>\n                        <input type=\"file\" accept=\"image/*\" onchange=\"handleTaskPhotoUpload(")}${index}, this)" style="font-size:12px;display:block;margin-top:4px;">
                     </div>`;
 
                 card.innerHTML = `
-                    ${removeButton}
-
-                    <div class="form-group" style="margin-bottom:10px;">
-                        <label style="color:var(--primary);font-size:14px;font-weight:700;">Работа №${index + 1}</label>
+                    ${removeButton}${ui("\n\n                    <div class=\"form-group\" style=\"margin-bottom:10px;\">\n                        <label style=\"color:var(--primary);font-size:14px;font-weight:700;\">Работа №","\n\n                    <div class=\"form-group\" style=\"margin-bottom:10px;\">\n                        <label style=\"color:var(--primary);font-size:14px;font-weight:700;\">Task #")}${index + 1}</label>
                         <input type="text" value="${escapeHtml(task.taskTitle)}"
-                            onchange="estimateTasksList[${index}].taskTitle = this.value"
-                            placeholder="Название работы (например, Fence Painting)">
-                    </div>
-
-                    ${photoHtml}
+                            onchange="estimateTasksList[${index}${ui("].taskTitle = this.value\"\n                            placeholder=\"Название работы (например, Fence Painting)\">\n                    </div>\n\n                    ","].taskTitle = this.value\"\n                            placeholder=\"Task title (e.g., Fence Painting)\">\n                    </div>\n\n                    ")}${photoHtml}
 
                     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
                         ${task.options.map((option, optionIndex) => `
                             <div class="option-box" style="margin:0;${optionIndex === 1 ? 'border:2px solid var(--primary);' : ''}">
                                 <div class="option-header" style="font-size:11px;">
-                                    ${optionIndex + 1}. ${['Бюджет', 'Стандарт ⭐', 'Премиум'][optionIndex]}
+                                    ${optionIndex + 1}. ${[ui('Бюджет',"Basic"), ui('Стандарт ⭐',"Standard ⭐"), ui('Премиум',"Premium")][optionIndex]}
                                 </div>
                                 <input type="text" value="${escapeHtml(option.title)}"
-                                    onchange="estimateTasksList[${index}].options[${optionIndex}].title = this.value"
-                                    placeholder="Название"
-                                    style="padding:5px;font-size:12px;margin-bottom:4px;width:100%;">
-                                <input type="number" value="${Number(option.price) || 0}"
-                                    onchange="estimateTasksList[${index}].options[${optionIndex}].price = Number(this.value) || 0"
-                                    placeholder="Цена $"
-                                    style="padding:5px;font-size:12px;margin-bottom:4px;width:100%;">
-                                <textarea onchange="estimateTasksList[${index}].options[${optionIndex}].desc = this.value"
-                                    placeholder="Описание" style="padding:5px;font-size:11px;width:100%;" rows="2">${escapeHtml(option.desc || '')}</textarea>
+                                    onchange="estimateTasksList[${index}].options[${optionIndex}${ui("].title = this.value\"\n                                    placeholder=\"Название\"\n                                    style=\"padding:5px;font-size:12px;margin-bottom:4px;width:100%;\">\n                                <input type=\"number\" value=\"","].title = this.value\"\n                                    placeholder=\"Title\"\n                                    style=\"padding:5px;font-size:12px;margin-bottom:4px;width:100%;\">\n                                <input type=\"number\" value=\"")}${Number(option.price) || 0}"
+                                    onchange="estimateTasksList[${index}].options[${optionIndex}${ui("].price = Number(this.value) || 0\"\n                                    placeholder=\"Цена $\"\n                                    style=\"padding:5px;font-size:12px;margin-bottom:4px;width:100%;\">\n                                <textarea onchange=\"estimateTasksList[","].price = Number(this.value) || 0\"\n                                    placeholder=\"Price $\"\n                                    style=\"padding:5px;font-size:12px;margin-bottom:4px;width:100%;\">\n                                <textarea onchange=\"estimateTasksList[")}${index}].options[${optionIndex}${ui("].desc = this.value\"\n                                    placeholder=\"Описание\" style=\"padding:5px;font-size:11px;width:100%;\" rows=\"2\">","].desc = this.value\"\n                                    placeholder=\"Description\" style=\"padding:5px;font-size:11px;width:100%;\" rows=\"2\">")}${escapeHtml(option.desc || '')}</textarea>
                             </div>
                         `).join('')}
                     </div>
@@ -2375,7 +2431,7 @@
                 button.innerText = '✓ Translated!';
             } catch (error) {
                 console.error(error);
-                alert('Не удалось выполнить перевод. Попробуй ещё раз.');
+                alert(ui('Не удалось выполнить перевод. Попробуй ещё раз.',"Translation failed. Try again."));
                 button.innerText = '🌐 Translate Everything';
             } finally {
                 button.disabled = false;
@@ -2404,7 +2460,7 @@
 
         function sendEstimateSMS() {
             if (!currentEstimateJob || !currentEstimateJob.phone) {
-                alert('У этого клиента не указан номер телефона!');
+                alert(ui('У этого клиента не указан номер телефона!',"No phone number for this client!"));
                 return;
             }
 
@@ -2419,7 +2475,7 @@
             const job = findJobById(id);
 
             if (!job) {
-                alert('Не удалось найти заказ. Обнови календарь и попробуй ещё раз.');
+                alert(ui('Не удалось найти заказ. Обнови календарь и попробуй ещё раз.',"Job not found. Refresh and try again."));
                 return;
             }
 
@@ -2430,21 +2486,21 @@
                     : currentPrice;
 
                 const finalAmountText = prompt(
-                    'Укажи фактически полученную сумму за этот день ($). Эта сумма будет использоваться для расчёта дохода.',
+                    ui('Укажи фактически полученную сумму за этот день ($). Эта сумма будет использоваться для расчёта дохода.',"Enter amount received today ($). This is used to calculate earnings."),
                     String(currentValue)
                 );
 
                 if (finalAmountText === null) return;
 
                 if (finalAmountText.trim() === '') {
-                    alert('Введи итоговую сумму, например 150.');
+                    alert(ui('Введи итоговую сумму, например 150.',"Enter final amount, e.g. 150."));
                     return;
                 }
 
                 const finalAmount = Number(finalAmountText);
 
                 if (!Number.isFinite(finalAmount) || finalAmount < 0) {
-                    alert('Введи корректную сумму, например 150.');
+                    alert(ui('Введи корректную сумму, например 150.',"Enter a valid amount, e.g. 150."));
                     return;
                 }
 
@@ -2455,7 +2511,7 @@
                     closeModal('details-modal');
                 }).catch(error => {
                     console.error(error);
-                    alert('Не удалось сохранить итоговую сумму. Проверь подключение.');
+                    alert(ui('Не удалось сохранить итоговую сумму. Проверь подключение.',"Could not save amount. Check connection."));
                 });
             } else {
                 db.ref(`jobs/${selectedDateStr}/${id}`).update({
@@ -2464,21 +2520,26 @@
                     closeModal('details-modal');
                 }).catch(error => {
                     console.error(error);
-                    alert('Не удалось изменить статус заказа.');
+                    alert(ui('Не удалось изменить статус заказа.',"Could not update job status."));
                 });
             }
         }
 
-        function deleteJobGroup(groupId, dateStr, id) {
-            const source = jobsData[dateStr]?.[id];
+        async function deleteJobGroup(groupId, dateStr, id) {
+            let source = jobsData[dateStr]?.[id];
             if (!canEdit(source)) return;
-            if (!confirm('Удалить эту запись изо всех выбранных дней?')) return;
+            if (!confirm(ui('Удалить эту запись изо всех выбранных дней?',"Delete this entry from all selected days?"))) return;
+            let fullHistory;
+            try { fullHistory=await readCompleteHistory(); } catch(error){ alert(ui('История не загружена. Удаление отменено.',"History could not load. Deletion canceled.")); return; }
+            const freshSource=fullHistory[dateStr]?.[id];
+            if(!canEdit(freshSource) || ownerKey(freshSource)!==ownerKey(source) || freshSource.groupId!==source.groupId)return;
+            source=freshSource;
 
             const updates = {};
 
-            Object.keys(jobsData).forEach(date => {
-                Object.keys(jobsData[date] || {}).forEach(jobId => {
-                    const job = jobsData[date][jobId];
+            Object.keys(fullHistory).forEach(date => {
+                Object.keys(fullHistory[date] || {}).forEach(jobId => {
+                    const job = fullHistory[date][jobId];
 
                     if (canEdit(job) && ownerKey(job) === ownerKey(source) && ((date === dateStr && jobId === id) || (groupId && job.groupId === groupId))) {
                         updates[`jobs/${date}/${jobId}`] = null;
@@ -2490,7 +2551,7 @@
                 closeModal('details-modal');
             }).catch(error => {
                 console.error(error);
-                alert('Не удалось удалить запись.');
+                alert(ui('Не удалось удалить запись.',"Could not delete entry."));
             });
         }
 
@@ -2558,23 +2619,28 @@
             });
         }
 
-        function saveJob(event) {
+        async function saveJob(event) {
             event.preventDefault();
 
             if (editingOwner ? !canEdit(editingOwner) : !canAdd()) return;
             if (selectedJobDates.length === 0) {
-                alert('Пожалуйста, выбери хотя бы один день!');
+                alert(ui('Пожалуйста, выбери хотя бы один день!',"Choose at least one day!"));
                 return;
             }
 
             const saveButton = document.getElementById('save-btn');
             saveButton.disabled = true;
-            saveButton.innerText = 'Сохранение...';
+            saveButton.innerText = ui('Сохранение...',"Saving...");
 
             const recordType = document.getElementById('job-type').value;
-
+            const sourceOwner=editingOwner, uid=currentUser?.uid, role=currentRole, generation=monthGeneration;
+            let fullHistory={};
+            if(sourceOwner){
+                try{fullHistory=await readCompleteHistory();}catch(error){saveButton.disabled=false;updateFormType();alert(ui('История не загружена. Изменения не сохранены.',"History could not load. Changes were not saved."));return;}
+            }
+            if(!sameCalendarSession(uid,generation,role)||editingOwner!==sourceOwner||document.getElementById('add-modal').style.display!=='flex'){saveButton.disabled=false;updateFormType();return;}
             processPhotos(document.getElementById('photo-files').files, photoArray => {
-                if (editingOwner ? !canEdit(editingOwner) : !canAdd()) { saveButton.disabled = false; updateFormType(); return; }
+                if (!sameCalendarSession(uid,generation,role)||editingOwner!==sourceOwner||document.getElementById('add-modal').style.display!=='flex'||(editingOwner ? !canEdit(editingOwner) : !canAdd())) { saveButton.disabled = false; updateFormType(); return; }
                 const groupId = editingJobGroupId || ('grp_' + db.ref('jobs').push().key);
 
                 const totalPrice = recordType === 'event'
@@ -2616,7 +2682,7 @@
                 const updates = {};
                 const oldByDate = {};
                 if (editingOwner) {
-                    for (const [date, entries] of Object.entries(jobsData)) {
+                    for (const [date, entries] of Object.entries(fullHistory)) {
                         for (const [id, old] of Object.entries(entries)) {
                             if (canEdit(old) && ownerKey(old) === ownerKey(editingOwner) &&
                                 (id === editingJobId || (editingJobGroupId && old.groupId === editingJobGroupId))) {
@@ -2627,7 +2693,7 @@
                     }
                     if (!Object.keys(oldByDate).length) {
                         saveButton.disabled = false; updateFormType();
-                        alert('Запись уже изменена или удалена. Откройте её заново.'); return;
+                        alert(ui('Запись уже изменена или удалена. Откройте её заново.',"Entry changed or deleted. Open it again.")); return;
                     }
                 }
                 for (const date of selectedJobDates) {
@@ -2648,11 +2714,11 @@
                         existingPhotos = [];
                         editingOwner = null;
                         saveButton.disabled = false;
-                        saveButton.innerText = 'Сохранить заказ';
+                        saveButton.innerText = ui('Сохранить заказ',"Save job");
                     })
                     .catch(error => {
                         console.error('Save error:', error);
-                        alert('Не удалось сохранить запись. Проверь подключение Firebase.');
+                        alert(ui('Не удалось сохранить запись. Проверь подключение Firebase.',"Could not save entry. Check Firebase connection."));
                         saveButton.disabled = false;
                         updateFormType();
                     });
